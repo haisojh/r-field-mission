@@ -59,8 +59,8 @@ h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;margi
 .stop:disabled{cursor:default}
 @keyframes pulse{50%{box-shadow:0 0 0 10px #ffffff18}}
 main{padding:26px max(5vw,16px) 40px}
-.play{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){.play{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+.play{display:grid;gap:24px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:900px){.play{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
 .card{border:1px solid var(--line);border-radius:18px;padding:clamp(18px,2.4vw,28px);background:var(--bg)}
 .card.shake{animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -123,6 +123,14 @@ textarea{width:100%;min-height:84px;font:16px/1.5 Lexend,system-ui,sans-serif;bo
 .rate span{font-size:14px;color:var(--mute)}
 .side{display:grid;gap:18px;align-content:start}
 .side h3{margin:0 0 10px;font-size:18px}
+.tools{padding-top:8px;padding-bottom:8px}
+.tools details+details{border-top:1px solid var(--line)}
+.tools summary{cursor:pointer;font-weight:700;font-size:17px;padding:12px 0;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.tools summary::-webkit-details-marker{display:none}
+.tools summary::after{content:"+";font-size:22px;line-height:1;color:var(--mute)}
+.tools details[open] summary::after{content:"2"}
+.tools details[open]{padding-bottom:12px}
+.tools .con{min-height:60px}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
@@ -132,14 +140,14 @@ td.na{color:var(--coral);font-weight:600}
 .rcon{margin:0}
 .rcon h3{margin:0 0 4px}
 .rcon .note{margin:0 0 10px}
-.redit{display:block;width:100%;min-height:118px;resize:vertical;background:var(--ed);color:var(--edink);border:2px solid transparent;border-radius:14px;padding:12px 14px;font:14px/1.55 "JetBrains Mono",ui-monospace,Consolas,monospace;tab-size:2;white-space:pre;overflow-x:auto}
+.redit{display:block;width:100%;min-height:240px;resize:vertical;background:var(--ed);color:var(--edink);border:2px solid transparent;border-radius:14px;padding:12px 14px;font:14px/1.55 "JetBrains Mono",ui-monospace,Consolas,monospace;tab-size:2;white-space:pre;overflow-x:auto}
 .redit:focus{border-color:var(--lime);outline:none}
 .rbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
 .rbar .mini{margin-left:auto}
 .rex{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .rex button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 10px;font:12px/1.4 "JetBrains Mono",ui-monospace,monospace}
 .rex button:hover{border-color:var(--net2)}
-.rout{min-height:70px;max-height:340px;overflow:auto}
+.rout{min-height:180px;max-height:460px;overflow:auto}
 .rout:empty::before{content:"# Results appear here";opacity:.6}
 .rout .c{color:#9fb4ff}.rout .e{color:#ff8a7a}.rout .m{color:#b9c2d6;font-style:italic}.rout .w{color:#ffc93c}
 .tpart{margin:22px 0 8px;font-size:20px}
@@ -218,13 +226,13 @@ td.na{color:var(--coral);font-weight:600}
           <pre class="con rout" id="rout" aria-live="polite"></pre>
         </div>
       </div>
-      <div class="card">
-        <h3>Puzzle output</h3>
+      <div class="card tools">
+        <details id="dout"><summary>Puzzle output</summary>
         <pre class="con" id="con">&gt; # Output appears here as you work</pre>
-      </div>
-      <div class="card">
-        <h3>Your cheat sheet</h3>
+        </details>
+        <details id="dcheat"><summary>Your cheat sheet</summary>
         <ul class="cheat" id="cheat"></ul>
+        </details>
       </div>
     </aside>
   </div>
@@ -1518,7 +1526,7 @@ function right(l,assisted){
   if(first&&L.filter(x=>x.c===l.c).every((x,i)=>st.done.includes(L.indexOf(x)))&&!st.badges.includes(l.c)){st.badges.push(l.c);setTimeout(()=>toast(`Chapter badge earned: ${CH[l.c][1]}`),1400);const lv=CH[l.c][3];if(CH.every((ch,ci)=>ch[3]!==lv||st.badges.includes(ci)))setTimeout(()=>toast(`${LV[lv]} level complete! ${lv<2?"On to "+LV[lv+1]+".":"You are now an advanced R analyst."}`),4200)}
   if(st.max<3)st.max=3;
   save();header();cheat();
-  $("con").textContent=l.out;
+  $("con").textContent=l.out;$("dout").open=true;
   showWin(l,first,assisted);
   document.querySelectorAll(".nav").forEach(n=>{const d=document.createElement("div");d.innerHTML=navHTML(n.classList.contains("topnav")?"topnav":"");n.replaceWith(d.firstChild)});bindNav();
   const a=$("av");if(a){a.classList.remove("hop");void a.offsetWidth;a.classList.add("hop")}
