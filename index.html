@@ -24,7 +24,16 @@ code,pre,.mono,textarea,input{font-variant-ligatures:none;font-feature-settings:
 code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
 button{font:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
-.top{background:var(--net);color:#fff;padding:20px max(5vw,16px) 24px}
+.top{background:var(--net);color:#fff;padding:14px max(5vw,16px) 16px}
+.top .head{align-items:center;flex-wrap:nowrap}
+.picon{flex:none;display:flex;align-items:center;gap:8px;min-height:48px;border:2px solid #ffffff55;background:var(--net2);color:#fff;border-radius:14px;padding:6px 12px 6px 10px;text-align:left}
+.picon:hover,.picon[aria-expanded=true]{background:#3d70ea;border-color:#fff}
+.picon svg{width:24px;height:24px;color:var(--lime)}
+.picon b{display:block;font-size:16px;line-height:1.1}
+.picon small{display:block;font-size:12px;color:#d7e2ff}
+.ppanel{margin-top:14px;padding-top:14px;border-top:1px solid #ffffff30}
+.ppanel .stats{margin-bottom:4px}
+@media(max-width:520px){.picon small{display:none}.top .sub{font-size:14px}}
 .wrap{max-width:1240px;margin:0 auto}
 .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px}
 h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
@@ -182,14 +191,17 @@ td.na{color:var(--coral);font-weight:600}
 <header class="top"><div class="wrap">
   <div class="head">
     <div><h1>R Field Mission</h1><p class="sub">Learn R from first line to final report, guided by your mentor Amani.</p></div>
+    <button class="picon" id="ptog" type="button" aria-expanded="false" aria-controls="ppanel" title="Show my progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span><b id="pmini">0/35</b><small>Progress</small></span></button>
+  </div>
+  <div class="ppanel" id="ppanel" hidden>
     <div class="stats">
       <div class="stat rank"><b id="srank">Field intern</b><span id="snext">0 XP</span><div class="bar"><i id="sbar" style="width:0"></i></div></div>
       <div class="stat"><b id="slv">0/20</b><span>Stops done</span></div>
       <div class="stat"><b id="sst">0</b><span>Streak</span></div>
       <button class="stat pbtn" id="prog" type="button"><b>View</b><span>My progress</span></button>
     </div>
+    <nav class="route" id="route" aria-label="Mission route"></nav>
   </div>
-  <nav class="route" id="route" aria-label="Mission route"></nav>
 </div></header>
 
 <main><div class="wrap">
@@ -1314,7 +1326,7 @@ function header(){
   $("srank").textContent=RANKS[r][1];
   $("snext").textContent=nx?`${st.xp} XP · ${nx[0]-st.xp} to ${nx[1]}`:`${st.xp} XP · top rank`;
   $("sbar").style.width=(nx?Math.round((st.xp-RANKS[r][0])/(nx[0]-RANKS[r][0])*100):100)+"%";
-  $("slv").textContent=st.done.length+"/"+N;$("sst").textContent=st.streak;
+  $("slv").textContent=st.done.length+"/"+N;$("pmini").textContent=st.done.length+"/"+N;$("sst").textContent=st.streak;
 }
 function cheat(){
   const items=[];L.forEach((l,i)=>{if(st.done.includes(i))items.push(...l.learnt)});
@@ -1558,6 +1570,11 @@ function bind(l){
   }
 }
 function render(){header();card();cheat()}
+function pShow(open){const p=$("ppanel"),b=$("ptog");p.hidden=!open;b.setAttribute("aria-expanded",open);b.title=open?"Hide my progress":"Show my progress"}
+$("ptog").onclick=()=>pShow($("ppanel").hidden);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ppanel").hidden){pShow(false);$("ptog").focus()}});
+$("route").addEventListener("click",e=>{if(e.target.closest(".stop:not(:disabled)"))pShow(false)});
+$("prog").addEventListener("click",()=>pShow(false));
 $("prog").onclick=()=>{view=view==="progress"?null:"progress";render();window.scrollTo({top:0,behavior:"smooth"})};
 $("route").addEventListener("click",e=>{const b=e.target.closest(".stop");if(!b||b.disabled)return;st.intro=false;st.lv=+b.dataset.i;st.ph=0;st.max=st.done.includes(st.lv)?3:0;reset();save();view=null;render()});
 $("reset").onclick=()=>{st=fresh();view=null;reset();save();$("con").textContent="> # Output appears here as you work";render()};
