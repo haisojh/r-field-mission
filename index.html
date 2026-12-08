@@ -13,7 +13,7 @@
    PICTURE the live stop card: mentor speaking, concept or case, code editor with blanks, console and model answers
    COLOUR net-blue band, white/ink work area, lime success, coral errors, dark editor panels
    TYPE Lexend display and text, JetBrains Mono code
-   LAYOUT band with title, rank bar, stats and route; stop card left, data peek/console/cheat sheet right; phone stacks */
+   LAYOUT band with title, rank bar, stats and route; stop card left, R console/puzzle output/cheat sheet right; phone stacks */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c111d);--ink:light-dark(#121826,#e7ecf6);--mute:light-dark(#4b5568,#a3adc2);--net:light-dark(#1446c4,#11318a);--net2:light-dark(#2f63e0,#1d43b0);--lime:#b8f23a;--coral:#ff5b4a;--sun:#ffc93c;--panel:light-dark(#f1f4fa,#151c2d);--line:light-dark(#d9dfeb,#273149);--ed:#0f172a;--edink:#e2e8f5}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -129,8 +129,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 td.na{color:var(--coral);font-weight:600}
 .scroll{overflow-x:auto}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
-.rcon{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
-.rcon h4{margin:0 0 4px;font-size:16px}
+.rcon{margin:0}
+.rcon h3{margin:0 0 4px}
 .rcon .note{margin:0 0 10px}
 .redit{display:block;width:100%;min-height:118px;resize:vertical;background:var(--ed);color:var(--edink);border:2px solid transparent;border-radius:14px;padding:12px 14px;font:14px/1.55 "JetBrains Mono",ui-monospace,Consolas,monospace;tab-size:2;white-space:pre;overflow-x:auto}
 .redit:focus{border-color:var(--lime);outline:none}
@@ -209,15 +209,9 @@ td.na{color:var(--coral);font-weight:600}
     <section class="card" id="card" aria-live="polite"></section>
     <aside class="side">
       <div class="card">
-        <h3>Data peek: <code>df</code></h3>
-        <div class="scroll"><table>
-          <thead><tr><th class="n">id</th><th>country</th><th>clinic</th><th class="n">age</th><th class="n">got_net</th></tr></thead>
-          <tbody id="peek"></tbody>
-        </table></div>
-        <p class="note">A mini practice copy of the R4 survey: 1 = got a net, 0 = didn't. The real file has 3,271 women.</p>
         <div class="rcon">
-          <h4>Try it in R</h4>
-          <p class="note">Type R code and press Run. It works offline on <code>df</code>, with base R and the main dplyr verbs. Charts, files and packages need RStudio.</p>
+          <h3>R console</h3>
+          <p class="note">Type R code and press Run. It works offline on <code>df</code>, a mini practice copy of the R4 survey (1 = got a net, 0 = didn't; the real file has 3,271 women). Type <code>df</code> to see it. Base R and the main dplyr verbs work; charts, files and packages need RStudio.</p>
           <div class="rex" id="rex" aria-label="Example scripts"></div>
           <textarea class="redit" id="rsrc" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="R script editor"></textarea>
           <div class="rbar"><button class="btn sm go" id="rrun" type="button">&#9654; Run</button><button class="btn sm" id="rclr" type="button">Clear output</button><button class="btn sm" id="rrst" type="button">Reset df</button><span class="mini">Ctrl+Enter runs</span></div>
@@ -225,7 +219,7 @@ td.na{color:var(--coral);font-weight:600}
         </div>
       </div>
       <div class="card">
-        <h3>Console</h3>
+        <h3>Puzzle output</h3>
         <pre class="con" id="con">&gt; # Output appears here as you work</pre>
       </div>
       <div class="card">
@@ -993,7 +987,7 @@ const L=[
  bs:[[`What red flags do you look for on a first look at survey data?`,`Impossible values (age 150), codes like 99 or -9 meaning missing, text in number columns, duplicate IDs, and many blanks in a key variable.`],[`What does View(df) do?`,`It opens the whole table in a spreadsheet-like tab in RStudio, where you can sort and filter by eye. Good for exploring, but never edit there: those changes aren't in your script.`]]},
 {c:2,id:"na",t:`The missing age`,
  learn:{what:`NA means "not available": the value is missing. Any calculation that includes NA returns NA, because R can't know the answer. df$age picks the age column from df.`,ana:`If one woman's age is unknown, nobody can tell you the exact average age of the group.`,code:`df$age`,out:`[1] 24 31 19 27 NA 35 22 29`,key:`Missing data is information. Always count it with sum(is.na(df$age)).`},
- cs:{s:`Woman 5's age wasn't recorded at the interview. Amani asks for the average age of respondents.`,steps:[`Pick the age column with df$age.`,`Spot the NA in the data peek.`,`Predict what R does when one value is unknown.`]},
+ cs:{s:`Woman 5's age wasn't recorded at the interview. Amani asks for the average age of respondents.`,steps:[`Pick the age column with df$age.`,`Type df in the R console and spot the NA.`,`Predict what R does when one value is unknown.`]},
  type:`choose`,q:`What does R return?`,code:`mean(df$age)`,opts:[[`[1] NA`,1],[`[1] 26.71`,0,`R won't skip missing values silently. You only get this after removing the NA.`],[`Error`,0,`No error: R returns NA as a warning sign.`],[`[1] 0`,0,`Missing isn't zero; R keeps them apart.`]],
  out:`> mean(df$age)\n[1] NA`,ex:`R makes you decide how to handle missing data instead of hiding it.`,
  learnt:[[`df$age`,`pick one column`],[`NA`,`a missing value`]],
@@ -1049,7 +1043,7 @@ const L=[
  bs:[[`How would you turn "cov_2019" into just 2019?`,`Add names_prefix = "cov_" inside pivot_longer(), then convert with mutate(year = as.numeric(year)).`],[`When would you use pivot_wider()?`,`For presentation tables, such as countries as rows and years as columns in a report, or to put baseline and endline side by side to calculate the change.`]]},
 {c:3,id:"count",t:`Quick counts and cross-tabs`,
  learn:{what:`count() tallies rows per group. Add a second variable for a cross-tab, then mutate() a percentage. janitor's tabyl() does the same with percentages built in.`,ana:`Tallying forms into a grid: one row per country, one column per answer.`,code:`df %>% count(country, got_net)`,out:`  country got_net n\n1   Ghana       0 1\n2   Ghana       1 2\n3   Kenya       1 3\n4  Uganda       0 1\n5  Uganda       1 1`,key:`Look at counts before percentages: 50% of 2 women is very different from 50% of 2,000.`},
- cs:{s:`Before calculating coverage, Amani asks: "How many women do we have in each country?"`,steps:[`You want the number of rows per country.`,`count() does group_by() and n() in one step.`,`Check your answer against the data peek.`]},
+ cs:{s:`Before calculating coverage, Amani asks: "How many women do we have in each country?"`,steps:[`You want the number of rows per country.`,`count() does group_by() and n() in one step.`,`Check your answer by running df %>% count(country) in the R console.`]},
  type:`choose`,q:`What does df %>% count(country) show?`,code:`df %>% count(country)`,opts:[[`Ghana 3, Kenya 3, Uganda 2`,1],[`Ghana 2, Kenya 3, Uganda 1`,0,`That counts only women who got a net. count(country) counts every row.`],[`Kenya 3, Ghana 3, Uganda 2`,0,`Right numbers, but count() sorts the groups alphabetically.`],[`8`,0,`That's nrow(df). count(country) gives one row per country.`]],
  out:`> df %>% count(country)\n  country n\n1   Ghana 3\n2   Kenya 3\n3  Uganda 2`,ex:`count() is the fastest way to check group sizes.`,
  learnt:[[`count(df, x, y)`,`tally rows per group`],[`tabyl(df, x, y)`,`cross-tab with janitor`]],
@@ -1318,7 +1312,6 @@ function gain(n,why){
   if(after>before)setTimeout(()=>toast(`Promoted: you're now ${RANKS[after][1]}!`),900);
   toast(`+${n} XP · ${why}`);
 }
-function peek(){$("peek").innerHTML=DF.map(r=>`<tr><td class="n">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n${r[3]==null?" na":""}">${r[3]==null?"NA":r[3]}</td><td class="n">${r[4]}</td></tr>`).join("")}
 const reach=()=>Math.max(st.lv,0,...st.done);
 function header(){
   $("route").innerHTML=LV.map((lv,li)=>`<div class="lvl"><h4>${esc(lv)}</h4><div class="lchs">${CH.map((ch,ci)=>ch[3]!==li?"":`<div class="ch"><p class="${st.badges.includes(ci)?"got":""}">${esc(ch[0])}</p><div class="stops">${L.map((l,i)=>l.c===ci?`<button class="stop${st.done.includes(i)?" done":""}${i===st.lv&&!st.intro?" cur":""}" data-i="${i}" type="button" aria-label="Stop ${i+1}: ${esc(l.t)}" ${i<=reach()?"":"disabled"}></button>`:"").join("")}</div></div>`).join("")}</div></div>`).join("");
@@ -1422,7 +1415,7 @@ function edKeys(e,ta,run){
   if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();run();return}
   if(e.key==="Tab"&&!e.shiftKey){e.preventDefault();const a=ta.selectionStart,b=ta.selectionEnd;ta.value=ta.value.slice(0,a)+"  "+ta.value.slice(b);ta.selectionStart=ta.selectionEnd=a+2;ta.dispatchEvent(new Event("input"))}
 }
-const REX=[["Coverage by country","df %>%\n  group_by(country) %>%\n  summarise(coverage = mean(got_net), n = n())"],["Missing ages","mean(df$age)\nmean(df$age, na.rm = TRUE)\nsum(is.na(df$age))"],["Filter","df %>% filter(country == \"Kenya\")"],["New column","df %>% mutate(teen = age < 20)"],["Count","df %>% count(country, got_net)"],["Look","str(df)\nsummary(df$age)"]];
+const REX=[["Show df","df"],["Coverage by country","df %>%\n  group_by(country) %>%\n  summarise(coverage = mean(got_net), n = n())"],["Missing ages","mean(df$age)\nmean(df$age, na.rm = TRUE)\nsum(is.na(df$age))"],["Filter","df %>% filter(country == \"Kenya\")"],["New column","df %>% mutate(teen = age < 20)"],["Count","df %>% count(country, got_net)"],["Look","str(df)\nsummary(df$age)"]];
 function consoleInit(){
   const ta=$("rsrc"),o=$("rout"),CK="rfm-console";
   let saved=null;try{saved=localStorage.getItem(CK)}catch(e){}
@@ -1433,6 +1426,7 @@ function consoleInit(){
   $("rrun").onclick=run;
   $("rclr").onclick=()=>{o.innerHTML=""};
   $("rrst").onclick=()=>{RMini.reset();o.innerHTML=(o.innerHTML?o.innerHTML+"\n":"")+'<span class="m"># df reset to the original 8 rows; your other objects were cleared</span>'};
+  o.innerHTML=outHTML(RMini.run("df"));
   $("rex").innerHTML=REX.map((x,i)=>`<button type="button" data-rx="${i}">${esc(x[0])}</button>`).join("");
   $("rex").querySelectorAll("[data-rx]").forEach(b=>b.onclick=()=>{ta.value=REX[+b.dataset.rx][1];ta.oninput();run();ta.focus({preventScroll:true});ta.setSelectionRange(0,0);ta.scrollLeft=0;ta.scrollTop=0});
 }
@@ -1583,7 +1577,7 @@ function start(data){
   if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}}
   if(s&&Array.isArray(s.done)){st=Object.assign(fresh(),migrate(s));st.lv=Math.min(Math.max(+st.lv||0,0),N)}
   if(!st.intro&&(st.done.length||st.lv>0||st.ph>0))view="welcome";
-  reset();peek();render();
+  reset();render();
 }
 consoleInit();
 window.claude?.hot?.snapshot?.(()=>({st}));
