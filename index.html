@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R Field Mission</title>
+<meta name="claude:search" content="A guided game that teaches R for data analysis from first steps to a finished evaluation report, built around a bed net programme. Each of 35 stops, grouped into beginner, intermediate and advanced levels, has a concept lesson, a guided field case from a mentor, a code puzzle and brainstorming questions with model answers. Players earn XP, ranks and chapter badges along a blue mission route, and a progress page with a backup code lets them resume another day; Previous and Next buttons step back and forward through every phase. Similar to an interactive coding course, tutorial game or learn-to-code quest.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning game: warm, encouraging, clear; a mentor talks you through it
+   IDEA a field mission through a real evaluation: each stop is a lesson card worked like a day on the job, Learn > Case > Try > Think
+   PICTURE the live stop card: mentor speaking, concept or case, code editor with blanks, console and model answers
+   COLOUR net-blue band, white/ink work area, lime success, coral errors, dark editor panels
+   TYPE Lexend display and text, JetBrains Mono code
+   LAYOUT band with title, rank bar, stats and route; stop card left, data peek/console/cheat sheet right; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c111d);--ink:light-dark(#121826,#e7ecf6);--mute:light-dark(#4b5568,#a3adc2);--net:light-dark(#1446c4,#11318a);--net2:light-dark(#2f63e0,#1d43b0);--lime:#b8f23a;--coral:#ff5b4a;--sun:#ffc93c;--panel:light-dark(#f1f4fa,#151c2d);--line:light-dark(#d9dfeb,#273149);--ed:#0f172a;--edink:#e2e8f5}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+code,pre,.mono,textarea,input{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.top{background:var(--net);color:#fff;padding:20px max(5vw,16px) 24px}
+.wrap{max-width:1240px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
+.sub{margin:6px 0 0;color:#d7e2ff}
+.stats{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.stat{background:var(--net2);border-radius:12px;padding:8px 14px}
+.stat b{display:block;font-size:22px;line-height:1.15;white-space:nowrap}
+.stat span{font-size:13px;color:#d7e2ff;white-space:nowrap}
+.rank{min-width:190px}
+.bar{height:8px;background:#ffffff30;border-radius:4px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--lime);border-radius:4px;transition:width .6s}
+.route{display:grid;gap:12px;margin-top:18px}
+.lvl h4{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--lime)}
+.lchs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px}
+.ch p{margin:0 0 7px;font-size:13px;color:#d7e2ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch p.got{color:var(--lime)}
+.stops{display:flex;align-items:center;position:relative}
+.stops::before{content:"";position:absolute;left:10px;right:10px;top:50%;height:4px;margin-top:-2px;background:#ffffff40;border-radius:2px}
+.stop{position:relative;width:24px;height:24px;border-radius:50%;border:3px solid #ffffff90;background:var(--net);margin-right:auto;padding:0}
+.stop:last-child{margin-right:0}
+.stop.done{background:var(--lime);border-color:var(--lime)}
+.stop.cur{background:#fff;border-color:#fff;box-shadow:0 0 0 6px #ffffff40;animation:pulse 1.6s ease-in-out infinite}
+.stop:disabled{cursor:default}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #ffffff18}}
+main{padding:26px max(5vw,16px) 40px}
+.play{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.play{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:18px;padding:clamp(18px,2.4vw,28px);background:var(--bg)}
+.card.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.chap{font-size:14px;color:var(--mute);margin:0}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.02em;margin:4px 0 14px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:18px}
+.tab{min-height:44px;border:2px solid var(--line);background:var(--bg);color:var(--mute);border-radius:12px;padding:6px 4px;font-weight:600;font-size:15px}
+.tab.on{background:var(--net);border-color:var(--net);color:#fff}
+.tab.ok{border-color:var(--lime);color:var(--ink)}
+.tab:disabled{opacity:.45;cursor:default}
+.brief{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}
+.av{flex:none;width:64px;height:64px}
+.av.hop{animation:hop .5s}
+@keyframes hop{40%{transform:translateY(-8px)}}
+.bubble{background:var(--panel);border-radius:4px 16px 16px 16px;padding:12px 16px;flex:1}
+.bubble p{margin:0}
+.bubble p+p{margin-top:8px}
+.bubble .who{font-size:13px;color:var(--mute);margin-bottom:4px}
+.q{font-weight:600}
+.box{border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.box h4{margin:0 0 4px;font-size:15px}
+.box p{margin:0}
+.ana{background:color-mix(in srgb,var(--sun) 22%,var(--bg));border-left:5px solid var(--sun)}
+.key{background:color-mix(in srgb,var(--lime) 22%,var(--bg));border-left:5px solid #7fb800}
+.lbl{font-size:13px;color:var(--mute);margin:0 0 6px}
+.ed{background:var(--ed);color:var(--edink);border-radius:14px;padding:14px 18px;font-size:15.5px;line-height:1.7;overflow-x:auto;margin:0 0 14px;white-space:pre}
+.ed.out{background:#0b1222;color:#b9f5c4;font-size:14.5px}
+.ed input{font:inherit;background:#1e293b;color:var(--lime);border:2px dashed #64748b;border-radius:6px;padding:0 6px;width:9ch;height:1.6em}
+.gap{background:#1e293b;color:var(--lime);border:2px dashed #64748b;border-radius:6px;padding:0 10px}
+.steps{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.steps li{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border-radius:12px;padding:10px 14px}
+.steps b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--net);color:#fff;display:grid;place-items:center;font-size:14px}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));margin-bottom:14px}
+.opt,.ln{min-height:48px;text-align:left;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:10px 14px}
+.opt:hover,.ln:hover{border-color:var(--net2)}
+.opt.bad{border-color:var(--coral);opacity:.6}
+.opt.good{border-color:var(--lime);background:color-mix(in srgb,var(--lime) 25%,var(--panel))}
+.pool{display:grid;gap:8px;margin-bottom:14px}
+.ln{font-family:"JetBrains Mono",monospace;font-size:15px;white-space:pre;overflow-x:auto}
+.ed .pick{display:block;cursor:pointer;border-radius:6px}
+.ed .pick:hover{background:#1e293b}
+.ed .empty{color:#7d8bab}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{min-height:46px;border-radius:12px;padding:10px 18px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
+.btn.go{background:var(--net);border-color:var(--net);color:#fff}
+.btn.go:hover{background:var(--net2)}
+.btn.sm{min-height:44px;padding:8px 14px;font-size:15px}
+.fb{margin:14px 0 0;padding:12px 16px;border-radius:12px;display:none}
+.fb.no{display:block;background:color-mix(in srgb,var(--coral) 16%,var(--bg));border-left:5px solid var(--coral)}
+.fb.hint{display:block;background:var(--panel);border-left:5px solid var(--net2)}
+.fb.ok{display:block;background:color-mix(in srgb,var(--lime) 22%,var(--bg));border-left:5px solid #6fa800}
+.win{margin-top:18px;border-top:1px solid var(--line);padding-top:18px}
+.win h3{margin:0 0 8px;font-size:20px}
+.tag{display:inline-block;background:var(--lime);color:#14200a;border-radius:8px;padding:2px 10px;font-weight:700;margin-right:8px;font-size:15px}
+.think{border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.think h4{margin:0 0 10px;font-size:17px}
+textarea{width:100%;min-height:84px;font:16px/1.5 Lexend,system-ui,sans-serif;border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);resize:vertical;margin-bottom:10px}
+.ans{background:color-mix(in srgb,var(--net2) 12%,var(--bg));border-left:5px solid var(--net2);border-radius:10px;padding:12px 14px;margin:0 0 10px}
+.rate{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rate span{font-size:14px;color:var(--mute)}
+.side{display:grid;gap:18px;align-content:start}
+.side h3{margin:0 0 10px;font-size:18px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.na{color:var(--coral);font-weight:600}
+.scroll{overflow-x:auto}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.rcon{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.rcon h4{margin:0 0 4px;font-size:16px}
+.rcon .note{margin:0 0 10px}
+.redit{display:block;width:100%;min-height:118px;resize:vertical;background:var(--ed);color:var(--edink);border:2px solid transparent;border-radius:14px;padding:12px 14px;font:14px/1.55 "JetBrains Mono",ui-monospace,Consolas,monospace;tab-size:2;white-space:pre;overflow-x:auto}
+.redit:focus{border-color:var(--lime);outline:none}
+.rbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+.rbar .mini{margin-left:auto}
+.rex{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.rex button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 10px;font:12px/1.4 "JetBrains Mono",ui-monospace,monospace}
+.rex button:hover{border-color:var(--net2)}
+.rout{min-height:70px;max-height:340px;overflow:auto}
+.rout:empty::before{content:"# Results appear here";opacity:.6}
+.rout .c{color:#9fb4ff}.rout .e{color:#ff8a7a}.rout .m{color:#b9c2d6;font-style:italic}.rout .w{color:#ffc93c}
+.tpart{margin:22px 0 8px;font-size:20px}
+.tq{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.tq h4{margin:0 0 10px;font-size:16px;line-height:1.4}
+.tq .opts{margin:0}
+.texp{margin:10px 0 0;font-size:14px}
+.texp.good{color:var(--ink)}
+.tsetup{opacity:.85}
+.tscore{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.tbadge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin-left:6px;background:var(--lime);color:#121826;vertical-align:middle}
+.tbadge.no{background:var(--line);color:var(--ink)}
+.con{background:var(--ed);color:var(--edink);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.6;white-space:pre;overflow-x:auto;margin:0;min-height:100px}
+.cheat{display:grid;gap:6px;margin:0;padding:0;list-style:none;max-height:420px;overflow:auto}
+.cheat li{display:flex;gap:10px;align-items:baseline;font-size:15px;flex-wrap:wrap}
+.cheat code{background:var(--panel);border-radius:6px;padding:1px 8px}
+.map{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));margin:0 0 18px;padding:0;list-style:none}
+.map li{background:var(--panel);border-radius:14px;padding:12px 14px}
+.map b{display:block}
+.map span{font-size:14px;color:var(--mute)}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.badge{background:var(--lime);color:#14200a;border-radius:20px;padding:4px 12px;font-weight:600;font-size:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#14200a;color:var(--lime);padding:12px 20px;border-radius:14px;font-weight:600;opacity:0;transition:.35s;pointer-events:none;z-index:9;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:28px;color:var(--mute);font-size:14px}
+.pbtn{border:0;color:#fff;text-align:left;min-height:44px}
+.pbtn:hover{background:#3d70ea}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin:0 0 18px}
+.tile{background:var(--panel);border-radius:14px;padding:10px 14px}
+.tile b{display:block;font-size:22px;line-height:1.2;white-space:nowrap}
+.tile span{font-size:13px;color:var(--mute)}
+.crow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.crow .btn{grid-column:1/-1;justify-self:start;min-height:36px;padding:4px 12px;font-size:14px}
+.cbar{height:10px;background:var(--panel);border-radius:5px;overflow:hidden}
+.cbar i{display:block;height:100%;background:var(--net2)}
+.cbar i.full{background:#7fb800}
+.mini{font-size:14px;color:var(--mute);white-space:nowrap}
+.code{font-family:"JetBrains Mono",monospace;font-size:13px;min-height:70px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.nav .mini{text-align:center;flex:1;white-space:normal}
+.nav .btn:disabled{opacity:.4;cursor:default}
+.nav.topnav{margin:0 0 14px;padding:0;border:0}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;padding:8px 0;min-height:44px}
+@media(max-width:600px){.stat{padding:6px 10px}.stat b{font-size:19px}.rank{min-width:0;flex:1 1 100%}.av{width:50px;height:50px}.ed{font-size:14.5px}.tab{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="head">
+    <div><h1>R Field Mission</h1><p class="sub">Learn R from first line to final report, guided by your mentor Amani.</p></div>
+    <div class="stats">
+      <div class="stat rank"><b id="srank">Field intern</b><span id="snext">0 XP</span><div class="bar"><i id="sbar" style="width:0"></i></div></div>
+      <div class="stat"><b id="slv">0/20</b><span>Stops done</span></div>
+      <div class="stat"><b id="sst">0</b><span>Streak</span></div>
+      <button class="stat pbtn" id="prog" type="button"><b>View</b><span>My progress</span></button>
+    </div>
+  </div>
+  <nav class="route" id="route" aria-label="Mission route"></nav>
+</div></header>
+
+<main><div class="wrap">
+  <div class="play">
+    <section class="card" id="card" aria-live="polite"></section>
+    <aside class="side">
+      <div class="card">
+        <h3>Data peek: <code>df</code></h3>
+        <div class="scroll"><table>
+          <thead><tr><th class="n">id</th><th>country</th><th>clinic</th><th class="n">age</th><th class="n">got_net</th></tr></thead>
+          <tbody id="peek"></tbody>
+        </table></div>
+        <p class="note">A mini practice copy of the R4 survey: 1 = got a net, 0 = didn't. The real file has 3,271 women.</p>
+        <div class="rcon">
+          <h4>Try it in R</h4>
+          <p class="note">Type R code and press Run. It works offline on <code>df</code>, with base R and the main dplyr verbs. Charts, files and packages need RStudio.</p>
+          <div class="rex" id="rex" aria-label="Example scripts"></div>
+          <textarea class="redit" id="rsrc" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="R script editor"></textarea>
+          <div class="rbar"><button class="btn sm go" id="rrun" type="button">&#9654; Run</button><button class="btn sm" id="rclr" type="button">Clear output</button><button class="btn sm" id="rrst" type="button">Reset df</button><span class="mini">Ctrl+Enter runs</span></div>
+          <pre class="con rout" id="rout" aria-live="polite"></pre>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Console</h3>
+        <pre class="con" id="con">&gt; # Output appears here as you work</pre>
+      </div>
+      <div class="card">
+        <h3>Your cheat sheet</h3>
+        <ul class="cheat" id="cheat"></ul>
+      </div>
+    </aside>
+  </div>
+  <div class="foot">
+    <span>Data: Dizon-Ross, Dupas &amp; Robinson (2018), J-PAL Dataverse, CC0. Practice table <code>df</code> is a made-up mini sample.</span>
+    <button class="link" id="reset" type="button">Start over</button>
+  </div>
+</div></main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* Mini R: a small R interpreter that runs offline in the browser on the practice table df.
+   Supports base R basics and the main dplyr verbs. Not full R. */
+var RMini=(function(){
+"use strict";
+const DF0=[[1,"Kenya","K01",24,1],[2,"Kenya","K01",31,1],[3,"Kenya","K02",19,1],[4,"Ghana","G01",27,1],[5,"Ghana","G01",null,1],[6,"Ghana","G02",35,0],[7,"Uganda","U01",22,0],[8,"Uganda","U01",29,1]];
+class RErr extends Error{constructor(m,call){super(m);this.call=call||null}}
+const err=(m,call)=>{throw new RErr(m,call)};
+
+/* ---------- values ---------- */
+const vec=(type,v,names)=>({t:"vec",type,v,names:names||null});
+const num=v=>vec("num",v),chr=v=>vec("chr",v),lgl=v=>vec("lgl",v);
+const NUL={t:"null"};
+const isDF=x=>x&&x.t==="df";
+const isVec=x=>x&&x.t==="vec";
+function mkdf(cols,order,groups,tbl){return{t:"df",cols,order:order||Object.keys(cols),groups:groups||[],tbl:!!tbl}}
+const nrow=d=>d.order.length?d.cols[d.order[0]].v.length:0;
+function baseDF(){const n=["id","country","clinic","age","got_net"],ty=["num","chr","chr","num","num"],c={};n.forEach((k,j)=>c[k]=vec(ty[j],DF0.map(r=>r[j])));return mkdf(c,n)}
+function takeRows(d,idx){const c={};for(const k of d.order){const col=d.cols[k];c[k]=vec(col.type,idx.map(i=>i==null?null:col.v[i]))}return mkdf(c,d.order.slice(),d.groups.slice(),d.tbl)}
+function vlen(x){return isVec(x)?x.v.length:isDF(x)?x.order.length:0}
+function asVec(x,what){if(isVec(x))return x;if(x===NUL)return lgl([]);if(isDF(x))err(`'${what||"x"}' must be a vector, not a data frame`);err("argument is not a vector")}
+function asNum(x){x=asVec(x);if(x.type==="num")return x.v;if(x.type==="lgl")return x.v.map(b=>b==null?null:b?1:0);return x.v.map(s=>{if(s==null)return null;const n=Number(s);return s.trim()===""||isNaN(n)?null:n})}
+function asChr(x){x=asVec(x);if(x.type==="chr")return x.v;if(x.type==="lgl")return x.v.map(b=>b==null?null:b?"TRUE":"FALSE");return x.v.map(n=>n==null?null:fmt1(n))}
+function asLgl(x){x=asVec(x);if(x.type==="lgl")return x.v;if(x.type==="num")return x.v.map(n=>n==null?null:n!==0);return x.v.map(s=>s==="TRUE"||s==="true"||s==="T"?true:s==="FALSE"||s==="false"||s==="F"?false:null)}
+function coerce(x,type){return type==="num"?asNum(x):type==="chr"?asChr(x):asLgl(x)}
+const rank={lgl:0,num:1,chr:2};
+const topType=xs=>xs.reduce((a,x)=>rank[x.type]>rank[a]?x.type:a,"lgl");
+function rep(v,n){if(!v.length)return Array(n).fill(null);const o=[];for(let i=0;i<n;i++)o.push(v[i%v.length]);return o}
+
+/* ---------- number formatting ---------- */
+function fmt1(x){if(x==null)return"NA";if(Number.isNaN(x))return"NaN";if(x===Infinity)return"Inf";if(x===-Infinity)return"-Inf";const s=Number(x.toPrecision(7)).toString();return s}
+function decs(x){if(x==null||!isFinite(x))return 0;const s=fmt1(x);if(s.includes("e"))return 0;const i=s.indexOf(".");return i<0?0:s.length-i-1}
+function fmtNums(v){const d=Math.max(0,...v.map(decs));return v.map(x=>x==null?"NA":!isFinite(x)?fmt1(x):fmt1(x).includes("e")?fmt1(x):x.toFixed(d))}
+function fmtVals(x,quote){if(x.type==="num")return fmtNums(x.v);if(x.type==="lgl")return x.v.map(b=>b==null?"NA":b?"TRUE":"FALSE");return x.v.map(s=>s==null?(quote?"NA":"<NA>"):quote?JSON.stringify(s):s)}
+
+/* ---------- lexer ---------- */
+function lex(src){
+  const T=[],st=[];let i=0;
+  const push=(k,v,s)=>T.push({k,v,s,e:i});
+  const two=["<<-","<-","->","|>","<=",">=","==","!=","&&","||","::"];
+  while(i<src.length){
+    const c=src[i],s=i;
+    if(c==="#"){while(i<src.length&&src[i]!=="\n")i++;continue}
+    if(c==="\n"){i++;if(!st.length)push("nl","\n",s);continue}
+    if(c===";"){i++;push("nl",";",s);continue}
+    if(/\s/.test(c)){i++;continue}
+    if(/[0-9]/.test(c)||(c==="."&&/[0-9]/.test(src[i+1]||""))){const m=/^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?L?/.exec(src.slice(i))[0];i+=m.length;push("num",parseFloat(m),s);continue}
+    if(c==='"'||c==="'"){let j=i+1,str="";while(j<src.length&&src[j]!==c){if(src[j]==="\\"){j++;const e=src[j];str+=e==="n"?"\n":e==="t"?"\t":e}else str+=src[j];j++}if(j>=src.length)err("unexpected INCOMPLETE_STRING");i=j+1;push("str",str,s);continue}
+    if(c==="`"){const j=src.indexOf("`",i+1);if(j<0)err("unexpected INCOMPLETE_STRING");const n=src.slice(i+1,j);i=j+1;push("id",n,s);continue}
+    if(/[A-Za-z._]/.test(c)){const m=/^[A-Za-z._][A-Za-z0-9._]*/.exec(src.slice(i))[0];i+=m.length;push("id",m,s);continue}
+    if(c==="%"){const j=src.indexOf("%",i+1);if(j<0||src.slice(i,j).includes("\n"))err("unexpected input");const o=src.slice(i,j+1);i=j+1;push("op",o,s);continue}
+    if(c==="["&&src[i+1]==="["){i+=2;st.push("[[");push("op","[[",s);continue}
+    if(c==="]"&&st[st.length-1]==="[["){if(src[i+1]!=="]")err("unexpected ']'");i+=2;st.pop();push("op","]]",s);continue}
+    const t=two.find(o=>src.startsWith(o,i));
+    if(t){i+=t.length;push("op",t,s);continue}
+    if("+-*/^<>!&|=~$(),[]{}:?@".includes(c)){
+      i++;
+      if(c==="("||c==="[")st.push(c);
+      if(c===")"||c==="]"){const o=st.pop();if(o!==(c===")"?"(":"["))err(`unexpected '${c}'`)}
+      push("op",c,s);continue}
+    err(`unexpected input '${c}'`);
+  }
+  return T;
+}
+
+/* ---------- parser ---------- */
+const BIN={"=":[1,1],"<-":[2,1],"<<-":[2,1],"->":[3,0],"~":[4,0],"||":[5,0],"|":[5,0],"&&":[6,0],"&":[6,0],"==":[8,0],"!=":[8,0],"<":[8,0],">":[8,0],"<=":[8,0],">=":[8,0],"+":[9,0],"-":[9,0],"*":[10,0],"/":[10,0],"|>":[11,0],":":[12,0],"^":[14,1]};
+const desc=t=>!t?"end of input":t.k==="num"?"numeric constant":t.k==="str"?"string constant":t.k==="id"?"symbol":t.k==="nl"?"end of line":`'${t.v}'`;
+function parse(T){
+  let p=0;
+  const peek=()=>T[p],next=()=>T[p++];
+  const skipNL=()=>{while(T[p]&&T[p].k==="nl")p++};
+  const expect=v=>{const t=next();if(!t||t.v!==v)err(`unexpected ${desc(t)}`)};
+  const bp=t=>t.k!=="op"?null:t.v.length>1&&t.v[0]==="%"?[11,0]:BIN[t.v]||null;
+  function prefix(){
+    const t=next();
+    if(!t||t.k==="nl")err("unexpected end of input");
+    if(t.k==="num")return{k:"num",v:t.v};
+    if(t.k==="str")return{k:"str",v:t.v};
+    if(t.k==="id"){
+      if(peek()&&peek().v==="::"){next();const n=next();if(!n||n.k!=="id")err(`unexpected ${desc(n)}`);return{k:"id",v:n.v,ns:t.v}}
+      const C={TRUE:lgl([true]),T:lgl([true]),FALSE:lgl([false]),F:lgl([false]),NA:lgl([null]),NA_real_:num([null]),NA_character_:chr([null]),NULL:NUL,Inf:num([Infinity]),NaN:num([NaN])};
+      if(C[t.v])return{k:"val",v:C[t.v],name:t.v};
+      if(t.v==="function"||t.v==="if"||t.v==="for"||t.v==="while")err(`'${t.v}' isn't available in the practice console; try it in RStudio`);
+      return{k:"id",v:t.v};
+    }
+    if(t.v==="("){const e=expr(0);expect(")");return{k:"paren",e}}
+    if(t.v==="-"||t.v==="+")return{k:"un",op:t.v,e:expr(13)};
+    if(t.v==="!")return{k:"un",op:"!",e:expr(7)};
+    if(t.v==="~")return{k:"bin",op:"~",l:null,r:expr(5)};
+    if(t.v==="{")err("'{ }' blocks aren't available in the practice console; try them in RStudio");
+    err(`unexpected ${desc(t)}`);
+  }
+  function args(close){
+    const a=[];
+    if(peek()&&peek().v===close){next();return a}
+    for(;;){
+      const t=peek();
+      if(!t)err("unexpected end of input");
+      if(t.v===","||t.v===close)a.push({name:null,e:null,empty:true});
+      else{let name=null;if((t.k==="id"||t.k==="str")&&T[p+1]&&T[p+1].v==="="){name=t.v;p+=2}a.push({name,e:expr(2)})}
+      const n=next();
+      if(!n)err("unexpected end of input");
+      if(n.v===close)return a;
+      if(n.v!==",")err(`unexpected ${desc(n)}`);
+    }
+  }
+  function expr(min){
+    let l=prefix();
+    for(;;){
+      const t=peek();
+      if(!t||t.k==="nl")break;
+      if(t.v==="("){next();l={k:"call",f:l,args:args(")")};continue}
+      if(t.v==="["){next();l={k:"idx",x:l,args:args("]")};continue}
+      if(t.v==="[["){next();l={k:"idx2",x:l,args:args("]]")};continue}
+      if(t.v==="$"||t.v==="@"){next();const n=next();if(!n||(n.k!=="id"&&n.k!=="str"))err(`unexpected ${desc(n)}`);l={k:"dollar",x:l,name:n.v};continue}
+      const b=bp(t);
+      if(!b||b[0]<min)break;
+      next();skipNL();
+      l={k:"bin",op:t.v,l,r:expr(b[1]?b[0]:b[0]+1)};
+    }
+    return l;
+  }
+  const prog=[];
+  for(;;){skipNL();if(p>=T.length)break;const s0=T[p].s,e=expr(0);const t=peek();if(t&&t.k!=="nl")err(`unexpected ${desc(t)}`);prog.push({e,s:s0,end:T[p-1].e})}
+  return prog;
+}
+
+/* ---------- deparse (for column names and messages) ---------- */
+function dep(n){
+  if(!n)return"";
+  switch(n.k){
+    case"num":return fmt1(n.v);
+    case"str":return JSON.stringify(n.v);
+    case"val":return n.name||"<value>";
+    case"id":return n.v;
+    case"paren":return`(${dep(n.e)})`;
+    case"un":return n.op+dep(n.e);
+    case"bin":return n.l==null?`~${dep(n.r)}`:(n.op===":"||n.op==="^")?dep(n.l)+n.op+dep(n.r):`${dep(n.l)} ${n.op} ${dep(n.r)}`;
+    case"call":return`${dep(n.f)}(${n.args.map(a=>(a.name?a.name+" = ":"")+dep(a.e)).join(", ")})`;
+    case"idx":return`${dep(n.x)}[${n.args.map(a=>dep(a.e)).join(", ")}]`;
+    case"idx2":return`${dep(n.x)}[[${n.args.map(a=>dep(a.e)).join(", ")}]]`;
+    case"dollar":return`${dep(n.x)}$${n.name}`;
+  }
+  return"";
+}
+
+/* ---------- environment ---------- */
+let G,out,vis;
+function newGlobal(){const m=new Map();m.set("df",baseDF());m.set("pi",num([Math.PI]));m.set("letters",chr("abcdefghijklmnopqrstuvwxyz".split("")));m.set("LETTERS",chr("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")));return{vars:m,parent:null}}
+function lookup(name,env){for(let e=env;e;e=e.parent)if(e.vars.has(name))return e.vars.get(name);return undefined}
+const say=(cls,text)=>out.push({cls,text});
+
+/* ---------- evaluator ---------- */
+function ev(n,env){
+  switch(n.k){
+    case"num":return num([n.v]);
+    case"str":return chr([n.v]);
+    case"val":return n.v;
+    case"id":{const v=lookup(n.v,env);if(v!==undefined)return v;if(F[n.v])return{t:"fn",name:n.v};err(`object '${n.v}' not found`)}
+    case"paren":{const v=ev(n.e,env);vis=true;return v}
+    case"un":{const v=ev(n.e,env);if(n.op==="!")return lgl(asLgl(v).map(b=>b==null?null:!b));const x=asNum(v);return num(n.op==="-"?x.map(a=>a==null?null:-a):x)}
+    case"bin":return bin(n,env);
+    case"call":return call(n,env);
+    case"idx":return index(ev(n.x,env),n.args,env);
+    case"idx2":{const x=ev(n.x,env),a=n.args.filter(a=>!a.empty).map(a=>ev(a.e,env));if(a.length!==1)err("[[ ]] needs exactly one index");return pick1(x,a[0])}
+    case"dollar":{const x=ev(n.x,env);if(isDF(x)){const c=x.cols[n.name];if(!c){say("w",`Warning: Unknown or uninitialised column: \`${n.name}\`.`);return NUL}return c}if(x===NUL)return NUL;err("$ operator is invalid for atomic vectors")}
+  }
+  err("cannot evaluate that");
+}
+function pick1(x,i){
+  if(isDF(x)){const nm=i.type==="chr"?i.v[0]:x.order[asNum(i)[0]-1];const c=x.cols[nm];if(!c)err("subscript out of bounds");return c}
+  x=asVec(x);let k;
+  if(i.type==="chr"){k=x.names?x.names.indexOf(i.v[0]):-1}else k=asNum(i)[0]-1;
+  if(k<0||k>=x.v.length)err("subscript out of bounds");
+  return vec(x.type,[x.v[k]]);
+}
+function assign(target,value,env){
+  if(target.k==="id"||target.k==="str"){G.vars.set(target.v,value);return}
+  if(target.k==="dollar"&&target.x.k==="id"){
+    const d=lookup(target.x.v,env);
+    if(!isDF(d))err(`object '${target.x.v}' is not a data frame`);
+    const n=nrow(d);
+    const c=Object.assign({},d.cols),o=d.order.slice();
+    if(value===NUL){delete c[target.name];G.vars.set(target.x.v,mkdf(c,o.filter(k=>k!==target.name),d.groups,d.tbl));return}
+    const v=asVec(value);
+    if(v.v.length!==1&&v.v.length!==n)err(`replacement has ${v.v.length} rows, data has ${n}`);
+    c[target.name]=vec(v.type,rep(v.v,n));if(!o.includes(target.name))o.push(target.name);
+    G.vars.set(target.x.v,mkdf(c,o,d.groups,d.tbl));return;
+  }
+  err(`can't assign to ${dep(target)} in the practice console; assign to a name or df$column`);
+}
+function bin(n,env){
+  const op=n.op;
+  if(op==="<-"||op==="="||op==="<<-"){const v=ev(n.r,env);assign(n.l,v,env);vis=false;return v}
+  if(op==="->"){const v=ev(n.l,env);assign(n.r,v,env);vis=false;return v}
+  if(op==="~")return{t:"formula",l:n.l,r:n.r,env};
+  if(op==="%>%"||op==="|>"){
+    const lv={k:"val",v:ev(n.l,env),name:dep(n.l)};
+    let r=n.r;
+    if(r.k==="id")r={k:"call",f:r,args:[]};
+    if(r.k==="paren")r=r.e;
+    if(r.k!=="call")err(`the right-hand side of ${op} must be a function call, like filter(...)`);
+    return call({k:"call",f:r.f,args:[{name:null,e:lv},...r.args]},env);
+  }
+  if(op==="&&"||op==="||"){const a=asLgl(ev(n.l,env))[0];if(op==="&&"&&a===false)return lgl([false]);if(op==="||"&&a===true)return lgl([true]);const b=asLgl(ev(n.r,env))[0];if(a==null||b==null)return lgl([op==="&&"?(a===false||b===false?false:null):(a===true||b===true?true:null)]);return lgl([op==="&&"?a&&b:a||b])}
+  const a=ev(n.l,env),b=ev(n.r,env);
+  if(op==="%in%"){const x=asVec(a),y=asVec(b),t=topType([x,y]),xv=coerce(x,t),ys=new Set(coerce(y,t));return lgl(xv.map(v=>ys.has(v)))}
+  if(op===":"){const f=asNum(a)[0],t=asNum(b)[0];if(f==null||t==null)err("NA/NaN argument");const r=[];if(f<=t)for(let i=f;i<=t+1e-10;i++)r.push(i);else for(let i=f;i>=t-1e-10;i--)r.push(i);return num(r)}
+  if(op[0]==="%"&&op!=="%%"&&op!=="%/%")err(`could not find function "${op}"`);
+  if(isDF(a)||isDF(b))err(`can't use ${op} on a whole data frame; pick a column with df$column`);
+  const x=asVec(a),y=asVec(b),L=(x.v.length&&y.v.length)?Math.max(x.v.length,y.v.length):0;
+  const names=x.names&&x.v.length===L?x.names:y.names&&y.v.length===L?y.names:null;
+  if(["==","!=","<",">","<=",">="].includes(op)){
+    const t=(x.type==="chr"||y.type==="chr")?"chr":"num",xv=rep(coerce(x,t),L),yv=rep(coerce(y,t),L);
+    const f={"==":(p,q)=>p===q,"!=":(p,q)=>p!==q,"<":(p,q)=>p<q,">":(p,q)=>p>q,"<=":(p,q)=>p<=q,">=":(p,q)=>p>=q}[op];
+    return vec("lgl",xv.map((p,i)=>p==null||yv[i]==null?null:f(p,yv[i])),names);
+  }
+  if(op==="&"||op==="|"){const xv=rep(asLgl(x),L),yv=rep(asLgl(y),L);return vec("lgl",xv.map((p,i)=>{const q=yv[i];if(op==="&"){if(p===false||q===false)return false;if(p==null||q==null)return null;return true}if(p===true||q===true)return true;if(p==null||q==null)return null;return false}),names)}
+  if(x.type==="chr"||y.type==="chr")err("non-numeric argument to binary operator");
+  const xv=rep(asNum(x),L),yv=rep(asNum(y),L);
+  const f={"+":(p,q)=>p+q,"-":(p,q)=>p-q,"*":(p,q)=>p*q,"/":(p,q)=>p/q,"^":(p,q)=>Math.pow(p,q),"%%":(p,q)=>((p%q)+q)%q,"%/%":(p,q)=>Math.floor(p/q)}[op];
+  if(!f)err(`unexpected '${op}'`);
+  return vec("num",xv.map((p,i)=>p==null||yv[i]==null?null:f(p,yv[i])),names);
+}
+function index(x,args,env){
+  const a=args.map(z=>z.empty?null:ev(z.e,env));
+  if(isDF(x)){
+    if(a.length===1){if(a[0]==null)return x;return selCols(x,a[0])}
+    if(a.length!==2)err("incorrect number of dimensions");
+    let d=x;
+    if(a[0]!=null)d=takeRows(d,rowIdx(a[0],nrow(d)));
+    if(a[1]!=null){d=selCols(d,a[1]);if(d.order.length===1)return d.cols[d.order[0]]}
+    return d;
+  }
+  if(a.length>1)err("incorrect number of dimensions");
+  x=asVec(x);
+  if(!a.length||a[0]==null)return x;
+  const i=a[0];
+  if(i.type==="chr"){const ix=i.v.map(s=>x.names?x.names.indexOf(s):-1);return vec(x.type,ix.map(k=>k<0?null:x.v[k]),i.v.slice())}
+  const ix=rowIdx(i,x.v.length);
+  return vec(x.type,ix.map(k=>k==null||k>=x.v.length?null:x.v[k]),x.names?ix.map(k=>k==null?"<NA>":x.names[k]):null);
+}
+function rowIdx(i,n){
+  if(i.type==="lgl"){const b=rep(i.v,n),r=[];b.forEach((v,k)=>{if(v===true)r.push(k);else if(v==null)r.push(null)});return r}
+  const v=asNum(i);
+  if(v.some(k=>k<0)){if(v.some(k=>k>0))err("can't mix positive and negative subscripts");const drop=new Set(v.map(k=>-k-1));return[...Array(n).keys()].filter(k=>!drop.has(k))}
+  return v.filter(k=>k!==0).map(k=>k==null?null:k-1);
+}
+function selCols(d,s){
+  let names;
+  if(s.type==="chr")names=s.v;
+  else if(s.type==="lgl"){const b=rep(s.v,d.order.length);names=d.order.filter((_,k)=>b[k])}
+  else{const v=asNum(s);if(v.some(k=>k<0)){const drop=new Set(v.map(k=>-k-1));names=d.order.filter((_,k)=>!drop.has(k))}else names=v.map(k=>{if(k<1||k>d.order.length)err("undefined columns selected");return d.order[k-1]})}
+  const c={};for(const k of names){if(!d.cols[k])err("undefined columns selected");c[k]=d.cols[k]}
+  return mkdf(c,names,d.groups.filter(g=>names.includes(g)),d.tbl);
+}
+
+/* ---------- calls ---------- */
+function call(n,env){
+  let name;
+  if(n.f.k==="id")name=n.f.v;else if(n.f.k==="str")name=n.f.v;else err(`attempt to apply non-function`);
+  const f=F[name];
+  if(!f){
+    const hint=MISSING[name];
+    err(hint?`${hint}`:`could not find function "${name}"`+(/^[a-z_.]+$/i.test(name)?"\n  (The practice console knows a set of base R and dplyr functions. Try this one in RStudio.)":""));
+  }
+  vis=true;
+  try{return f(n.args,env,name)}catch(e){if(e instanceof RErr&&!e.call)e.call=dep({k:"call",f:n.f,args:n.args.filter(a=>!(a.e&&a.e.k==="val"&&isDF(a.e.v)))});throw e}
+}
+function av(a,env){const pos=[],named={};for(const x of a){if(x.empty)continue;const v=ev(x.e,env);if(x.name)named[x.name]=v;else pos.push(v)}return{pos,named}}
+const get=(A,name,i,def)=>A.named[name]!==undefined?A.named[name]:(i!=null&&A.pos[i]!==undefined?A.pos[i]:def);
+const flag=(A,name,i)=>{const v=get(A,name,i,null);return v?asLgl(v)[0]===true:false};
+function numArg(A,name,i,def){const v=get(A,name,i,null);return v==null?def:asNum(v)[0]}
+function needDF(A,fn){const d=A.pos[0];if(!isDF(d))err(`the first argument must be a data frame (try ${fn}(df, ...))`);return d}
+function firstDF(a,env,fn){if(!a.length||a[0].empty)err(`argument ".data" is missing`);const d=ev(a[0].e,env);if(!isDF(d))err(`\`.data\` must be a data frame, not ${typeName(d)}. Did you start with df?`);return d}
+function typeName(x){if(isDF(x))return"a data frame";if(x===NUL)return"NULL";if(isVec(x))return x.type==="num"?"a number":x.type==="chr"?"a character vector":"a logical vector";return"a function"}
+function naGuard(v,rm){if(rm)return v.filter(x=>x!=null&&!Number.isNaN(x));return v.some(x=>x==null)?null:v}
+function nums(A,fn){let v=[];for(const x of A.pos){if(isVec(x)&&x.type==="chr")err(`invalid 'type' (character) of argument`);v=v.concat(asNum(x))}return v}
+
+/* group machinery */
+function cmp(a,b){if(a===b)return 0;if(a==null)return 1;if(b==null)return-1;return a<b?-1:1}
+function groupsOf(d,vars){
+  vars=vars||d.groups;const n=nrow(d);
+  if(!vars.length)return[{keys:[],rows:[...Array(n).keys()]}];
+  const m=new Map();
+  for(let i=0;i<n;i++){const ks=vars.map(g=>d.cols[g].v[i]),k=JSON.stringify(ks);if(!m.has(k))m.set(k,{keys:ks,rows:[]});m.get(k).rows.push(i)}
+  return[...m.values()].sort((A,B)=>{for(let j=0;j<vars.length;j++){const c=cmp(A.keys[j],B.keys[j]);if(c)return c}return 0});
+}
+function maskEnv(d,rows,env){const m=new Map();for(const k of d.order){const c=d.cols[k];m.set(k,vec(c.type,rows.map(i=>c.v[i])))}m.set(".n",num([rows.length]));m.set(".data",takeRows(d,rows));return{vars:m,parent:env}}
+const label=a=>a.name||dep(a.e);
+function bindCol(chunks,rowsets,n,colname){
+  const t=topType(chunks),v=Array(n).fill(null);
+  chunks.forEach((c,g)=>{const rows=rowsets[g],cv=coerce(c,t);if(cv.length!==1&&cv.length!==rows.length)err(`\`${colname}\` must be size ${rows.length} or 1, not ${cv.length}.`);rows.forEach((r,j)=>v[r]=cv.length===1?cv[0]:cv[j])});
+  return vec(t,v);
+}
+
+/* tidyselect */
+function tidySel(d,a,env){
+  let keep=[];const ren={};let neg=false,first=true;
+  const all=d.order;
+  function names(e){
+    if(e.k==="id"){if(!d.cols[e.v])err(`Column \`${e.v}\` doesn't exist.`);return[e.v]}
+    if(e.k==="str"){if(!d.cols[e.v])err(`Column \`${e.v}\` doesn't exist.`);return[e.v]}
+    if(e.k==="num"){const k=e.v;if(k<1||k>all.length)err(`Location ${k} doesn't exist.`);return[all[k-1]]}
+    if(e.k==="paren")return names(e.e);
+    if(e.k==="bin"&&e.op===":"){const p=names(e.l)[0],q=names(e.r)[0],i=all.indexOf(p),j=all.indexOf(q);return i<=j?all.slice(i,j+1):all.slice(j,i+1).reverse()}
+    if(e.k==="call"&&e.f.k==="id"){
+      const f=e.f.v,A=()=>av(e.args,env);
+      if(f==="c")return[].concat(...e.args.map(x=>names(x.e)));
+      if(f==="everything")return all.slice();
+      if(f==="starts_with"){const s=asChr(A().pos[0])[0];return all.filter(k=>k.startsWith(s))}
+      if(f==="ends_with"){const s=asChr(A().pos[0])[0];return all.filter(k=>k.endsWith(s))}
+      if(f==="contains"){const s=asChr(A().pos[0])[0];return all.filter(k=>k.includes(s))}
+      if(f==="where"){const g=e.args[0].e;const fn=g.k==="id"?g.v:"";return all.filter(k=>{const c=d.cols[k];return fn==="is.numeric"?c.type==="num":fn==="is.character"?c.type==="chr":fn==="is.logical"?c.type==="lgl":false})}
+    }
+    err(`can't select columns with ${dep(e)}`);
+  }
+  for(const x of a){
+    if(x.empty)continue;
+    let e=x.e;
+    if(e.k==="un"&&(e.op==="-"||e.op==="!")){const ns=names(e.e);if(first){keep=all.slice();neg=true}keep=keep.filter(k=>!ns.includes(k))}
+    else{const ns=names(e);for(const k of ns)if(!keep.includes(k))keep.push(k);if(x.name)ren[ns[0]]=x.name}
+    first=false;
+  }
+  return{keep,ren};
+}
+
+/* ---------- builtin functions ---------- */
+const F={};
+const MISSING={
+  read_dta:"The real survey files aren't inside this browser page. Practise with df here, and use read_dta() in RStudio (see the R analysis guide).",
+  read_csv:"Files can't be read in the practice console. Practise with df here; use read_csv() in RStudio.",
+  "read.csv":"Files can't be read in the practice console. Practise with df here; use read.csv() in RStudio.",
+  read_excel:"Files can't be read in the practice console. Practise with df here; use read_excel() in RStudio.",
+  write_xlsx:"The practice console can't save files. Run write_xlsx() in RStudio.",
+  ggplot:"Charts need RStudio: the practice console only prints text. Try ggplot() in scripts/bednet_ME_analysis.R.",
+  plot:"Charts need RStudio: the practice console only prints text.",
+  hist:"Charts need RStudio: the practice console only prints text.",
+  barplot:"Charts need RStudio: the practice console only prints text.",
+  "t.test":"t-tests need RStudio.",
+  install:"Packages can't be installed here. dplyr is already built in.",
+  "install.packages":"Packages can't be installed here, and you don't need to: dplyr verbs are already built in.",
+  setwd:"There are no folders in the practice console. In RStudio, open BedNet_Analysis.Rproj instead of using setwd().",
+};
+const def=(names,fn)=>names.split(" ").forEach(k=>F[k]=fn);
+const invisible=v=>{vis=false;return v};
+
+def("library require requireNamespace",(a)=>{const p=a[0]&&a[0].e?(a[0].e.k==="str"?a[0].e.v:dep(a[0].e)):"";const ok=["dplyr","tidyverse","haven","tidyr","janitor","readxl","writexl","ggplot2","stats","base","magrittr","tibble"];if(!ok.includes(p))err(`there is no package called '${p}'`);if(p==="tidyverse")say("m","── Attaching core tidyverse packages ──\n✔ dplyr   ✔ tibble   ✔ magrittr\n(The practice console only has the dplyr verbs. Charts need RStudio.)");return invisible(NUL)});
+def("suppressMessages suppressWarnings invisible",(a,env,nm)=>{const v=ev(a[0].e,env);if(nm==="invisible")vis=false;return v});
+def("print",(a,env)=>{const v=ev(a[0].e,env);show(v);return invisible(v)});
+def("View glimpse",(a,env,nm)=>{const v=ev(a[0].e,env);if(nm==="glimpse"&&isDF(v)){glimpse(v);return invisible(v)}show(v);return invisible(v)});
+def("cat",(a,env)=>{const A=av(a,env),sep=A.named.sep?asChr(A.named.sep)[0]:" ";say("o",A.pos.map(x=>x===NUL?"":fmtVals(asVec(x),false).join(sep)).join(sep).replace(/<NA>/g,"NA"));return invisible(NUL)});
+def("message",(a,env)=>{const A=av(a,env);say("m",A.pos.map(x=>asChr(x).join("")).join(""));return invisible(NUL)});
+def("c",(a,env)=>{
+  const parts=[];let named=false;
+  for(const x of a){if(x.empty)continue;const v=ev(x.e,env);if(v===NUL)continue;if(isDF(v))err("can't combine a data frame with c()");parts.push({v,name:x.name});if(x.name||v.names)named=true}
+  if(!parts.length)return NUL;
+  const t=topType(parts.map(p=>p.v)),vals=[],names=[];
+  for(const p of parts){const cv=coerce(p.v,t);cv.forEach((x,k)=>{vals.push(x);names.push(p.name?(cv.length>1?p.name+(k+1):p.name):p.v.names?p.v.names[k]:"")})}
+  return vec(t,vals,named?names:null);
+});
+def("length",(a,env)=>{const v=ev(a[0].e,env);return num([isDF(v)?v.order.length:v===NUL?0:vlen(v)])});
+def("sum",(a,env)=>{const A=av(a,env),v=naGuard(nums(A),flag(A,"na.rm"));return num([v==null?null:v.reduce((s,x)=>s+x,0)])});
+def("prod",(a,env)=>{const A=av(a,env),v=naGuard(nums(A),flag(A,"na.rm"));return num([v==null?null:v.reduce((s,x)=>s*x,1)])});
+def("mean",(a,env)=>{const A=av(a,env);const x=A.pos[0];if(!x)err('argument "x" is missing, with no default');if(x===NUL){say("w","Warning: argument is not numeric or logical: returning NA");return num([null])}if(isDF(x)){say("w","Warning: argument is not numeric or logical: returning NA");return num([null])}if(x.type==="chr"){say("w","Warning: argument is not numeric or logical: returning NA");return num([null])}const v=naGuard(asNum(x),flag(A,"na.rm"));return num([v==null?null:v.length?v.reduce((s,y)=>s+y,0)/v.length:NaN])});
+def("weighted.mean",(a,env)=>{const A=av(a,env),x=asNum(A.pos[0]),w=asNum(get(A,"w",1));let s=0,sw=0,rm=flag(A,"na.rm");for(let i=0;i<x.length;i++){if(x[i]==null||w[i]==null){if(rm)continue;return num([null])}s+=x[i]*w[i];sw+=w[i]}return num([s/sw])});
+function quant(v,p){const s=v.slice().sort((a,b)=>a-b),h=(s.length-1)*p,lo=Math.floor(h);return s[lo]+(h-lo)*((s[lo+1]??s[lo])-s[lo])}
+def("median",(a,env)=>{const A=av(a,env),v=naGuard(asNum(A.pos[0]),flag(A,"na.rm"));return num([v==null?null:v.length?quant(v,.5):null])});
+def("quantile",(a,env)=>{const A=av(a,env),v=naGuard(asNum(A.pos[0]),flag(A,"na.rm"));if(v==null)err("missing values and NaN's not allowed if 'na.rm' is FALSE");const p=A.named.probs?asNum(A.named.probs):A.pos[1]?asNum(A.pos[1]):[0,.25,.5,.75,1];return vec("num",p.map(q=>quant(v,q)),p.map(q=>fmt1(q*100)+"%"))});
+def("min max",(a,env,nm)=>{const A=av(a,env),v=naGuard(nums(A),flag(A,"na.rm"));if(v==null)return num([null]);if(!v.length){say("w",`Warning: no non-missing arguments to ${nm}; returning ${nm==="min"?"Inf":"-Inf"}`);return num([nm==="min"?Infinity:-Infinity])}return num([nm==="min"?Math.min(...v):Math.max(...v)])});
+def("range",(a,env)=>{const A=av(a,env),v=naGuard(nums(A),flag(A,"na.rm"));return v==null?num([null,null]):num([Math.min(...v),Math.max(...v)])});
+function variance(v){const m=v.reduce((s,x)=>s+x,0)/v.length;return v.reduce((s,x)=>s+(x-m)**2,0)/(v.length-1)}
+def("sd var",(a,env,nm)=>{const A=av(a,env),v=naGuard(asNum(A.pos[0]),flag(A,"na.rm"));if(v==null||v.length<2)return num([null]);const r=variance(v);return num([nm==="sd"?Math.sqrt(r):r])});
+def("cor",(a,env)=>{const A=av(a,env),x=asNum(A.pos[0]),y=asNum(A.pos[1]),use=A.named.use?asChr(A.named.use)[0]:"everything";const p=[];for(let i=0;i<x.length;i++){if(x[i]==null||y[i]==null){if(use==="everything")return num([null]);continue}p.push([x[i],y[i]])}const mx=p.reduce((s,q)=>s+q[0],0)/p.length,my=p.reduce((s,q)=>s+q[1],0)/p.length;let sxy=0,sx=0,sy=0;for(const[u,w]of p){sxy+=(u-mx)*(w-my);sx+=(u-mx)**2;sy+=(w-my)**2}return num([sxy/Math.sqrt(sx*sy)])});
+const map1=(fn)=>(a,env)=>{const x=asVec(ev(a[0].e,env));return vec("num",asNum(x).map(v=>v==null?null:fn(v)),x.names)};
+F.abs=map1(Math.abs);F.sqrt=map1(Math.sqrt);F.exp=map1(Math.exp);F.floor=map1(Math.floor);F.ceiling=map1(Math.ceil);
+F.log=(a,env)=>{const A=av(a,env),x=asVec(A.pos[0]),b=get(A,"base",1,null);const bb=b?asNum(b)[0]:Math.E;return vec("num",asNum(x).map(v=>v==null?null:Math.log(v)/Math.log(bb)),x.names)};
+F.log10=map1(Math.log10);F.log2=map1(Math.log2);
+def("round signif",(a,env,nm)=>{const A=av(a,env),x=asVec(A.pos[0]),d=numArg(A,"digits",1,nm==="round"?0:6);return vec("num",asNum(x).map(v=>{if(v==null)return null;if(nm==="signif")return Number(v.toPrecision(Math.max(1,d)));const f=Math.pow(10,d);const r=Math.round(Math.abs(v)*f+1e-9)/f;return v<0?-r:r}),x.names)});
+def("cumsum",(a,env)=>{let s=0,na=false;return num(asNum(ev(a[0].e,env)).map(v=>{if(v==null||na){na=true;return null}return s+=v}))});
+def("unique",(a,env)=>{const x=ev(a[0].e,env);if(isDF(x))return distinctDF(x,x.order);x.v;const seen=new Set(),r=[];for(const v of asVec(x).v){const k=v===null?"\u0000NA":v;if(!seen.has(k)){seen.add(k);r.push(v)}}return vec(x.type,r)});
+def("n_distinct",(a,env)=>{const A=av(a,env),rm=flag(A,"na.rm");const s=new Set(asVec(A.pos[0]).v.filter(v=>!(rm&&v==null)).map(v=>v===null?"\u0000NA":v));return num([s.size])});
+def("sort",(a,env)=>{const A=av(a,env),x=asVec(A.pos[0]),d=flag(A,"decreasing");const v=x.v.filter(z=>z!=null).sort((p,q)=>d?cmp(q,p):cmp(p,q));return vec(x.type,v)});
+def("rev",(a,env)=>{const x=asVec(ev(a[0].e,env));return vec(x.type,x.v.slice().reverse(),x.names?x.names.slice().reverse():null)});
+def("order",(a,env)=>{const A=av(a,env),x=asVec(A.pos[0]).v,d=flag(A,"decreasing");return num([...x.keys()].sort((i,j)=>(d?-1:1)*cmp(x[i],x[j])||i-j).map(i=>i+1))});
+def("which",(a,env)=>{const x=asVec(ev(a[0].e,env));const r=[];asLgl(x).forEach((b,i)=>{if(b===true)r.push(i+1)});return vec("num",r,x.names?r.map(i=>x.names[i-1]):null)});
+def("which.max which.min",(a,env,nm)=>{const v=asNum(ev(a[0].e,env));let k=-1;v.forEach((x,i)=>{if(x==null)return;if(k<0||(nm==="which.max"?x>v[k]:x<v[k]))k=i});return num(k<0?[]:[k+1])});
+def("any all",(a,env,nm)=>{const A=av(a,env);let v=[];A.pos.forEach(x=>v=v.concat(asLgl(x)));if(flag(A,"na.rm"))v=v.filter(x=>x!=null);if(nm==="any")return lgl([v.includes(true)?true:v.includes(null)?null:false]);return lgl([v.includes(false)?false:v.includes(null)?null:true])});
+def("is.na",(a,env)=>{const x=ev(a[0].e,env);if(isDF(x)){const c={};x.order.forEach(k=>c[k]=lgl(x.cols[k].v.map(v=>v==null)));return mkdf(c,x.order)}const v=asVec(x);return vec("lgl",v.v.map(z=>z==null||Number.isNaN(z)),v.names)});
+def("complete.cases",(a,env)=>{const d=ev(a[0].e,env);if(!isDF(d))return lgl(asVec(d).v.map(v=>v!=null));const n=nrow(d);return lgl([...Array(n).keys()].map(i=>d.order.every(k=>d.cols[k].v[i]!=null)))});
+def("colSums colMeans",(a,env,nm)=>{const A=av(a,env),d=A.pos[0];if(!isDF(d))err("'x' must be a data frame here");const rm=flag(A,"na.rm");return vec("num",d.order.map(k=>{const c=d.cols[k];if(c.type==="chr")err("'x' must be numeric");let v=naGuard(asNum(c),rm);if(v==null)return null;const s=v.reduce((p,q)=>p+q,0);return nm==="colSums"?s:s/v.length}),d.order.slice())});
+def("ifelse if_else",(a,env,nm)=>{const A=av(a,env),t=asLgl(A.pos[0]||A.named.condition||A.named.test),yes=asVec(get(A,"yes",1,get(A,"true",1))),no=asVec(get(A,"no",2,get(A,"false",2)));const ty=topType([yes,no]),y=rep(coerce(yes,ty),t.length),n=rep(coerce(no,ty),t.length);const miss=A.named.missing?coerce(A.named.missing,ty)[0]:null;return vec(ty,t.map((b,i)=>b==null?miss:b?y[i]:n[i]))});
+def("case_when",(a,env)=>{
+  const fs=a.filter(x=>!x.empty).map(x=>{if(x.name===".default")return{def:ev(x.e,env)};const f=ev(x.e,env);if(!f||f.t!=="formula")err("each argument must be a two-sided formula like condition ~ value");return{c:asLgl(ev(f.l,env)),v:asVec(ev(f.r,env))}});
+  const L=Math.max(1,...fs.map(f=>f.c?f.c.length:0)),ty=topType(fs.map(f=>f.v||f.def));
+  const r=Array(L).fill(undefined);
+  for(const f of fs){if(f.def){const d=coerce(f.def,ty);r.forEach((x,i)=>{if(x===undefined)r[i]=d[0]});continue}const c=rep(f.c,L),v=rep(coerce(f.v,ty),L);c.forEach((b,i)=>{if(b===true&&r[i]===undefined)r[i]=v[i]})}
+  return vec(ty,r.map(x=>x===undefined?null:x));
+});
+def("paste paste0",(a,env,nm)=>{const A=av(a,env),sep=nm==="paste0"?"":A.named.sep?asChr(A.named.sep)[0]:" ",col=A.named.collapse?asChr(A.named.collapse)[0]:null;const parts=A.pos.filter(x=>x!==NUL).map(x=>asChr(x).map(s=>s==null?"NA":s));if(!parts.length)return chr([]);const L=Math.max(...parts.map(p=>p.length));const r=[...Array(L).keys()].map(i=>parts.map(p=>p[i%p.length]).join(sep));return chr(col!=null?[r.join(col)]:r)});
+def("sprintf",(a,env)=>{const A=av(a,env),f=asChr(A.pos[0])[0];let k=1;return chr([f.replace(/%(\.(\d+))?([dfsi%])/g,(m,_,d,t)=>{if(t==="%")return"%";const v=A.pos[k++];if(t==="s")return asChr(v)[0];const x=asNum(v)[0];return t==="f"?x.toFixed(d==null?6:+d):String(Math.round(x))})])});
+def("nchar",(a,env)=>num(asChr(ev(a[0].e,env)).map(s=>s==null?2:s.length)));
+def("toupper tolower",(a,env,nm)=>chr(asChr(ev(a[0].e,env)).map(s=>s==null?null:nm==="toupper"?s.toUpperCase():s.toLowerCase())));
+def("as.numeric as.double as.integer",(a,env,nm)=>{const x=ev(a[0].e,env),v=asNum(x);if(isVec(x)&&x.type==="chr"&&x.v.some((s,i)=>s!=null&&v[i]==null))say("w","Warning: NAs introduced by coercion");return num(nm==="as.integer"?v.map(z=>z==null?null:Math.trunc(z)):v)});
+def("as.character factor as.factor",(a,env)=>chr(asChr(ev(a[0].e,env))));
+def("as.logical",(a,env)=>lgl(asLgl(ev(a[0].e,env))));
+def("is.numeric is.character is.logical",(a,env,nm)=>{const x=ev(a[0].e,env);return lgl([isVec(x)&&x.type==={"is.numeric":"num","is.character":"chr","is.logical":"lgl"}[nm]])});
+def("class",(a,env)=>{const x=ev(a[0].e,env);if(isDF(x))return chr(x.tbl||x.groups.length?(x.groups.length?["grouped_df","tbl_df","tbl","data.frame"]:["tbl_df","tbl","data.frame"]):["data.frame"]);if(x===NUL)return chr(["NULL"]);if(x.t==="fn")return chr(["function"]);if(x.t==="formula")return chr(["formula"]);return chr([{num:"numeric",chr:"character",lgl:"logical"}[x.type]])});
+def("seq",(a,env)=>{const A=av(a,env),f=numArg(A,"from",0,1),t=numArg(A,"to",1,null),by=numArg(A,"by",2,null),lo=numArg(A,"length.out",null,null);let r=[];if(lo!=null){const st=lo>1?(t-f)/(lo-1):0;for(let i=0;i<lo;i++)r.push(f+i*st)}else{const b=by??(t>=f?1:-1);if(b===0||(t-f)/b<0)err("wrong sign in 'by' argument");for(let x=f;b>0?x<=t+1e-10:x>=t-1e-10;x+=b)r.push(Number(x.toPrecision(12)))}return num(r)});
+def("seq_len",(a,env)=>{const n=asNum(ev(a[0].e,env))[0];return num([...Array(n).keys()].map(i=>i+1))});
+def("rep",(a,env)=>{const A=av(a,env),x=asVec(A.pos[0]),t=numArg(A,"times",1,1),e=numArg(A,"each",null,1);let v=[];x.v.forEach(z=>{for(let i=0;i<e;i++)v.push(z)});let r=[];for(let i=0;i<t;i++)r=r.concat(v);return vec(x.type,r)});
+def("head tail",(a,env,nm)=>{const A=av(a,env),x=A.pos[0],k=numArg(A,"n",1,6);if(isDF(x)){const n=nrow(x),m=k<0?Math.max(0,n+k):Math.min(k,n);const idx=nm==="head"?[...Array(m).keys()]:[...Array(m).keys()].map(i=>n-m+i);return takeRows(x,idx)}const v=asVec(x),n=v.v.length,m=k<0?Math.max(0,n+k):Math.min(k,n);const s=nm==="head"?0:n-m;return vec(v.type,v.v.slice(s,s+m),v.names?v.names.slice(s,s+m):null)});
+def("nrow ncol NROW NCOL",(a,env,nm)=>{const x=ev(a[0].e,env);if(!isDF(x))return nm.startsWith("N")?num([nm==="NROW"?vlen(x):1]):NUL;return num([nm.toLowerCase()==="nrow"?nrow(x):x.order.length])});
+def("dim",(a,env)=>{const x=ev(a[0].e,env);return isDF(x)?num([nrow(x),x.order.length]):NUL});
+def("names colnames",(a,env)=>{const x=ev(a[0].e,env);if(isDF(x))return chr(x.order.slice());return isVec(x)&&x.names?chr(x.names.slice()):NUL});
+def("str",(a,env)=>{const x=ev(a[0].e,env);strOut(x);return invisible(NUL)});
+def("summary",(a,env)=>{const x=ev(a[0].e,env);summaryOut(x);return invisible(NUL)});
+def("table",(a,env)=>{
+  const A=av(a,env);const xs=A.pos.map(p=>isDF(p)?p.cols[p.order[0]]:asVec(p));
+  const useNA=A.named.useNA?asChr(A.named.useNA)[0]:"no";
+  if(xs.length===1){const keep=v=>v!=null||useNA!=="no";const m=new Map();for(const v of xs[0].v)if(keep(v))m.set(v,(m.get(v)||0)+1);const ks=[...m.keys()].sort(cmp);const t=vec("num",ks.map(k=>m.get(k)),ks.map(k=>k==null?"<NA>":xs[0].type==="num"?fmt1(k):String(k)));t.tbl=true;return t}
+  if(xs.length===2){const r=[...new Set(xs[0].v.filter(v=>v!=null))].sort(cmp),c=[...new Set(xs[1].v.filter(v=>v!=null))].sort(cmp);const M=r.map(()=>c.map(()=>0));xs[0].v.forEach((v,i)=>{const w=xs[1].v[i];if(v==null||w==null)return;M[r.indexOf(v)][c.indexOf(w)]++});return{t:"mat",rows:r.map(String),cols:c.map(String),m:M,dn:[dep(a[0].e),dep(a[1].e)]}}
+  err("the practice console handles table() with one or two variables");
+});
+def("prop.table proportions",(a,env)=>{const x=ev(a[0].e,env);if(x.t==="mat"){const s=x.m.flat().reduce((p,q)=>p+q,0);return Object.assign({},x,{m:x.m.map(r=>r.map(v=>v/s))})}const v=asNum(x),s=v.reduce((p,q)=>p+(q||0),0);const t=vec("num",v.map(q=>q/s),x.names);t.tbl=x.tbl;return t});
+def("ls",()=>chr([...G.vars.keys()].filter(k=>!["pi","letters","LETTERS"].includes(k)).sort()));
+def("rm",(a)=>{for(const x of a)if(x.e&&x.e.k==="id")G.vars.delete(x.e.v);return invisible(NUL)});
+def("exists",(a,env)=>lgl([lookup(asChr(ev(a[0].e,env))[0],env)!==undefined]));
+def("getwd",()=>chr(["/practice-console (open BedNet_Analysis.Rproj in RStudio for your real project folder)"]));
+def("stopifnot",(a,env)=>{for(const x of a){const v=asLgl(ev(x.e,env));if(!v.length||v.some(b=>b!==true))err(`${dep(x.e)} ${v.length>1?"are not all TRUE":"is not TRUE"}`,"stopifnot()")}return invisible(NUL)});
+def("data.frame tibble",(a,env,nm)=>{const c={},o=[];let n=0;const parts=a.filter(x=>!x.empty).map(x=>({name:label(x),v:asVec(ev(x.e,env))}));n=Math.max(0,...parts.map(p=>p.v.v.length));for(const p of parts){if(p.v.v.length!==1&&p.v.v.length!==n)err(`arguments imply differing number of rows: ${n}, ${p.v.v.length}`);c[p.name]=vec(p.v.type,rep(p.v.v,n));o.push(p.name)}return mkdf(c,o,[],nm==="tibble")});
+def("as.data.frame as_tibble",(a,env,nm)=>{const x=ev(a[0].e,env);if(isDF(x))return mkdf(x.cols,x.order,[],nm==="as_tibble");if(x.tbl){return mkdf({Var1:chr(x.names.slice()),Freq:num(x.v.slice())},["Var1","Freq"])}err("can't convert that to a data frame")});
+def("desc",(a,env)=>{const x=asVec(ev(a[0].e,env));return num(asNum(x).map(v=>v==null?null:-v))});
+def("n",(a,env)=>{const v=lookup(".n",env);if(!v)err("Must only be used inside data-masking verbs like `mutate()`, `filter()`, and `group_by()`.","n()");return v});
+def("row_number",(a,env)=>{const n=asNum(lookup(".n",env)||num([0]))[0];return num([...Array(n).keys()].map(i=>i+1))});
+def("between",(a,env)=>{const A=av(a,env),x=asNum(A.pos[0]),l=asNum(A.pos[1])[0],r=asNum(A.pos[2])[0];return lgl(x.map(v=>v==null?null:v>=l&&v<=r))});
+def("na.omit drop_na",(a,env,nm)=>{const x=ev(a[0].e,env);if(isDF(x)){let cols=x.order;if(a.length>1){cols=tidySel(x,a.slice(1),env).keep}const n=nrow(x);return takeRows(x,[...Array(n).keys()].filter(i=>cols.every(k=>x.cols[k].v[i]!=null)))}const v=asVec(x);return vec(v.type,v.v.filter(z=>z!=null))});
+def("clean_names",(a,env)=>{const d=firstDF(a,env);const map=k=>k.replace(/([a-z])([A-Z])/g,"$1_$2").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");const c={},o=d.order.map(map);d.order.forEach((k,i)=>c[o[i]]=d.cols[k]);return mkdf(c,o,d.groups.map(map),d.tbl)});
+def("tabyl",(a,env)=>{const d=firstDF(a,env);const v=a[1]&&a[1].e;if(!v||v.k!=="id"||!d.cols[v.v])err("give a column, like tabyl(df, country)");const t=groupsOf(d,[v.v]),n=nrow(d);return mkdf({[v.v]:vec(d.cols[v.v].type,t.map(g=>g.keys[0])),n:num(t.map(g=>g.rows.length)),percent:num(t.map(g=>g.rows.length/n))},[v.v,"n","percent"])});
+
+/* dplyr verbs */
+def("filter",(a,env)=>{
+  const d=firstDF(a,env),conds=a.slice(1).filter(x=>!x.empty);
+  for(const c of conds)if(c.name)err(`We detected a named input. This usually means that you've used \`=\` instead of \`==\`. Did you mean \`${c.name} == ${dep(c.e)}\`?`);
+  const keep=[];
+  for(const g of groupsOf(d)){const e=maskEnv(d,g.rows,env);let ok=g.rows.map(()=>true);for(const c of conds){const v=ev(c.e,e);if(!isVec(v)||v.type!=="lgl")err(`\`..1\` must be a logical vector, not ${typeName(v)}. (${dep(c.e)})`);const b=rep(v.v,g.rows.length);ok=ok.map((o,i)=>o&&b[i]===true)}g.rows.forEach((r,i)=>{if(ok[i])keep.push(r)})}
+  keep.sort((p,q)=>p-q);
+  return takeRows(d,keep);
+});
+def("select",(a,env)=>{const d=firstDF(a,env),{keep,ren}=tidySel(d,a.slice(1),env);const miss=d.groups.filter(g=>!keep.includes(g));if(miss.length){say("m",`Adding missing grouping variables: \`${miss.join("`, `")}\``);keep.unshift(...miss)}const c={},o=keep.map(k=>ren[k]||k);keep.forEach((k,i)=>c[o[i]]=d.cols[k]);return mkdf(c,o,d.groups.map(g=>ren[g]||g),d.tbl)});
+def("rename",(a,env)=>{const d=firstDF(a,env);const map={};for(const x of a.slice(1)){if(!x.name||x.e.k!=="id"&&x.e.k!=="str")err("use rename(df, new_name = old_name)");if(!d.cols[x.e.v])err(`Column \`${x.e.v}\` doesn't exist.`);map[x.e.v]=x.name}const c={},o=d.order.map(k=>map[k]||k);d.order.forEach((k,i)=>c[o[i]]=d.cols[k]);return mkdf(c,o,d.groups.map(g=>map[g]||g),d.tbl)});
+def("relocate",(a,env)=>{const d=firstDF(a,env),{keep}=tidySel(d,a.slice(1).filter(x=>!x.name),env);const o=keep.concat(d.order.filter(k=>!keep.includes(k)));return mkdf(d.cols,o,d.groups,d.tbl)});
+def("mutate transform",(a,env)=>{
+  let d=firstDF(a,env);const n=nrow(d);
+  for(const x of a.slice(1)){
+    if(x.empty||x.name===".by"||x.name===".keep")continue;
+    const nm=label(x),gs=groupsOf(d);
+    const chunks=gs.map(g=>{const v=ev(x.e,maskEnv(d,g.rows,env));if(v===NUL)return NUL;if(isDF(v))err(`\`${nm}\` must be a vector, not a data frame.`);return v});
+    const c=Object.assign({},d.cols),o=d.order.slice();
+    if(chunks.every(v=>v===NUL)){delete c[nm];d=mkdf(c,o.filter(k=>k!==nm),d.groups,d.tbl);continue}
+    c[nm]=bindCol(chunks,gs.map(g=>g.rows),n,nm);if(!o.includes(nm))o.push(nm);
+    d=mkdf(c,o,d.groups,d.tbl);
+  }
+  return d;
+});
+def("summarise summarize",(a,env)=>{
+  const d=firstDF(a,env),gs=groupsOf(d),gv=d.groups;
+  const c={},o=gv.slice();
+  gv.forEach((g,j)=>c[g]=vec(d.cols[g].type,gs.map(x=>x.keys[j])));
+  const envs=gs.map(g=>{const e=maskEnv(d,g.rows,env);return e});
+  for(const x of a.slice(1)){
+    if(x.empty||x.name===".groups")continue;
+    const nm=label(x);
+    const vals=envs.map(e=>{const v=asVec(ev(x.e,e),nm);if(v.v.length!==1)err(`\`${nm}\` must be size 1, not ${v.v.length}. Use mutate() if you want one value per row.`);return v});
+    const t=topType(vals);c[nm]=vec(t,vals.map(v=>coerce(v,t)[0]));if(!o.includes(nm))o.push(nm);
+    envs.forEach((e,i)=>e.vars.set(nm,vec(t,[c[nm].v[i]])));
+  }
+  const grp=a.find(x=>x.name===".groups");const mode=grp?asChr(ev(grp.e,env))[0]:"drop_last";
+  const keepG=mode==="keep"?gv.slice():mode==="drop"?[]:gv.slice(0,-1);
+  if(gv.length>1&&!grp)say("m",`\`summarise()\` has grouped output by '${keepG.join("', '")}'. You can override using the \`.groups\` argument.`);
+  return mkdf(c,o,keepG,true);
+});
+def("group_by",(a,env)=>{let d=firstDF(a,env);const vs=[];for(const x of a.slice(1)){if(x.empty||x.name===".add")continue;if(x.e.k==="id"&&!x.name){if(!d.cols[x.e.v])err(`Must group by variables found in \`.data\`.\n✖ Column \`${x.e.v}\` is not found.`);vs.push(x.e.v)}else{d=F.mutate([{e:{k:"val",v:mkdf(d.cols,d.order)}},x],env);vs.push(label(x))}}return mkdf(d.cols,d.order,vs,true)});
+def("ungroup",(a,env)=>{const d=firstDF(a,env);return mkdf(d.cols,d.order,[],d.tbl)});
+def("arrange",(a,env)=>{
+  const d=firstDF(a,env),n=nrow(d),e=maskEnv(d,[...Array(n).keys()],env);
+  const keys=a.slice(1).filter(x=>!x.empty).map(x=>{let ex=x.e,dsc=false;if(ex.k==="call"&&ex.f.k==="id"&&ex.f.v==="desc"){dsc=true;ex=ex.args[0].e}else if(ex.k==="un"&&ex.op==="-"){dsc=true;ex=ex.e}return{v:asVec(ev(ex,e)).v,dsc}});
+  const idx=[...Array(n).keys()].sort((i,j)=>{for(const k of keys){const p=k.v[i],q=k.v[j];if(p==null&&q==null)continue;if(p==null)return 1;if(q==null)return-1;const c=cmp(p,q)*(k.dsc?-1:1);if(c)return c}return i-j});
+  return takeRows(d,idx);
+});
+def("count tally add_count",(a,env,nm)=>{
+  let d=firstDF(a,env);const A=a.slice(1);const sortA=A.find(x=>x.name==="sort"),nameA=A.find(x=>x.name==="name"),wtA=A.find(x=>x.name==="wt");
+  const vars=d.groups.slice();
+  for(const x of A){if(x.empty||["sort","name","wt"].includes(x.name))continue;if(x.e.k==="id"&&!x.name){if(!d.cols[x.e.v])err(`Must group by variables found in \`.data\`.\n✖ Column \`${x.e.v}\` is not found.`);vars.push(x.e.v)}else{d=F.mutate([{e:{k:"val",v:mkdf(d.cols,d.order)}},x],env);vars.push(label(x))}}
+  const nn=nameA?asChr(ev(nameA.e,env))[0]:"n",gs=groupsOf(d,vars);
+  const cnt=g=>{if(!wtA)return g.rows.length;const w=asNum(ev(wtA.e,maskEnv(d,g.rows,env)));return w.reduce((s,x)=>s+(x||0),0)};
+  if(nm==="add_count"){const v=Array(nrow(d)).fill(0);gs.forEach(g=>{const k=cnt(g);g.rows.forEach(r=>v[r]=k)});const c=Object.assign({},d.cols,{[nn]:num(v)});return mkdf(c,d.order.concat(nn),d.groups,d.tbl)}
+  const c={};vars.forEach((g,j)=>c[g]=vec(d.cols[g].type,gs.map(x=>x.keys[j])));c[nn]=num(gs.map(cnt));
+  let r=mkdf(c,vars.concat(nn),nm==="tally"?d.groups.slice(0,-1):d.groups,true);
+  if(sortA&&asLgl(ev(sortA.e,env))[0]){const idx=[...Array(gs.length).keys()].sort((i,j)=>c[nn].v[j]-c[nn].v[i]||i-j);r=takeRows(r,idx)}
+  return r;
+});
+function distinctDF(d,cols){const seen=new Set(),rows=[];for(let i=0;i<nrow(d);i++){const k=JSON.stringify(cols.map(c=>d.cols[c].v[i]));if(!seen.has(k)){seen.add(k);rows.push(i)}}return rows}
+def("distinct",(a,env)=>{const d=firstDF(a,env),A=a.slice(1).filter(x=>!x.empty&&x.name!==".keep_all");const keepAll=a.some(x=>x.name===".keep_all"&&asLgl(ev(x.e,env))[0]);const cols=A.length?tidySel(d,A,env).keep:d.order;const rows=distinctDF(d,cols);const r=takeRows(d,rows);return keepAll||!A.length?r:selCols(r,chr(cols))});
+def("pull",(a,env)=>{const d=firstDF(a,env);const x=a[1]&&a[1].e;if(!x)return d.cols[d.order[d.order.length-1]];if(x.k==="num"){const k=x.v<0?d.order.length+x.v:x.v-1;return d.cols[d.order[k]]}const nm=x.v;if(!d.cols[nm])err(`Column \`${nm}\` doesn't exist.`);return d.cols[nm]});
+def("slice",(a,env)=>{const d=firstDF(a,env),A=av(a.slice(1),env);let ix=[];A.pos.forEach(p=>ix=ix.concat(asNum(p)));return takeRows(d,rowIdx(num(ix),nrow(d)).filter(i=>i!=null&&i<nrow(d)))});
+def("slice_head slice_tail",(a,env,nm)=>{const d=firstDF(a,env),A=av(a.slice(1),env),k=numArg(A,"n",null,1),rows=[];for(const g of groupsOf(d)){const r=nm==="slice_head"?g.rows.slice(0,k):g.rows.slice(-k);rows.push(...r)}return takeRows(d,rows)});
+def("slice_max slice_min",(a,env,nm)=>{const d=firstDF(a,env),ord=a[1].e,A=av(a.slice(2),env),k=numArg(A,"n",null,1),rows=[];for(const g of groupsOf(d)){const v=asNum(ev(ord,maskEnv(d,g.rows,env)));const ix=[...g.rows.keys()].filter(i=>v[i]!=null).sort((i,j)=>nm==="slice_max"?v[j]-v[i]:v[i]-v[j]);rows.push(...ix.slice(0,k).map(i=>g.rows[i]))}return takeRows(d,rows)});
+def("left_join inner_join",(a,env,nm)=>{
+  const A=av(a,env),x=A.pos[0],y=A.pos[1];if(!isDF(x)||!isDF(y))err("both x and y must be data frames");
+  let by=A.named.by?asChr(A.named.by):x.order.filter(k=>y.cols[k]);
+  if(!A.named.by){if(!by.length)err("`by` must be supplied when `x` and `y` have no common variables.");say("m",`Joining with \`by = join_by(${by.join(", ")})\``)}
+  const yk=new Map();for(let j=0;j<nrow(y);j++){const k=JSON.stringify(by.map(b=>y.cols[b].v[j]));if(!yk.has(k))yk.set(k,[]);yk.get(k).push(j)}
+  const extra=y.order.filter(k=>!by.includes(k)),pairs=[];
+  for(let i=0;i<nrow(x);i++){const m=yk.get(JSON.stringify(by.map(b=>x.cols[b].v[i])));if(m)m.forEach(j=>pairs.push([i,j]));else if(nm==="left_join")pairs.push([i,null])}
+  const c={},o=x.order.slice();
+  x.order.forEach(k=>{const col=x.cols[k];c[k]=vec(col.type,pairs.map(p=>col.v[p[0]]))});
+  extra.forEach(k=>{let nk=k;if(c[nk]){c[k+".x"]=c[k];o[o.indexOf(k)]=k+".x";delete c[k];nk=k+".y"}const col=y.cols[k];c[nk]=vec(col.type,pairs.map(p=>p[1]==null?null:col.v[p[1]]));o.push(nk)});
+  return mkdf(c,o,x.groups,x.tbl);
+});
+def("bind_rows rbind",(a,env)=>{const ds=av(a,env).pos.filter(isDF);if(!ds.length)err("give data frames to bind");const o=[];ds.forEach(d=>d.order.forEach(k=>{if(!o.includes(k))o.push(k)}));const c={};o.forEach(k=>{const parts=ds.map(d=>d.cols[k]||lgl(Array(nrow(d)).fill(null)));const t=topType(parts);c[k]=vec(t,[].concat(...parts.map(p=>coerce(p,t))))});return mkdf(c,o,[],ds[0].tbl)});
+def("across",()=>err("across() isn't in the practice console yet. Write each column out, e.g. summarise(m_age = mean(age, na.rm = TRUE), cov = mean(got_net))."));
+
+
+/* lm (coefficients only) */
+function terms(e){
+  if(!e)return[];
+  if(e.k==="bin"&&e.op==="+")return terms(e.l).concat(terms(e.r));
+  if(e.k==="bin"&&e.op==="*"){const a=terms(e.l),b=terms(e.r);return a.concat(b,a.flatMap(x=>b.map(y=>x.concat(y))))}
+  if(e.k==="bin"&&e.op===":")return[[].concat(...terms(e.l)).concat(...terms(e.r))];
+  if(e.k==="id")return[[e.v]];
+  if(e.k==="num"&&e.v===1)return[];
+  if(e.k==="paren")return terms(e.e);
+  err(`the practice console's lm() handles terms like x, x + z and x * z, not ${dep(e)}`);
+}
+def("lm",(a,env)=>{
+  const fa=a.find(x=>x.name==="formula")||a.find(x=>!x.name),da=a.find(x=>x.name==="data")||a.filter(x=>!x.name)[1];
+  const f=ev(fa.e,env);if(!f||f.t!=="formula"||!f.l)err("lm() needs a formula like outcome ~ predictor");
+  const d=da?ev(da.e,env):null;
+  const colOf=nm=>{if(d&&isDF(d)&&d.cols[nm])return d.cols[nm];const v=lookup(nm,env);if(isVec(v))return v;err(`object '${nm}' not found`)};
+  const yname=dep(f.l),y=asNum(colOf(yname));
+  const seen=new Set(),T=terms(f.r).filter(t=>{const k=t.slice().sort().join(":");if(seen.has(k))return false;seen.add(k);return true});
+  const vars=[...new Set(T.flat())],n=y.length;
+  const ok=[...Array(n).keys()].filter(i=>y[i]!=null&&vars.every(v=>colOf(v).v[i]!=null));
+  const enc={};vars.forEach(v=>{const c=colOf(v);if(c.type==="chr"){const lv=[...new Set(ok.map(i=>c.v[i]))].sort(cmp);enc[v]=lv.slice(1).map(l=>({name:v+l,f:i=>c.v[i]===l?1:0}))}else{const x=asNum(c);enc[v]=[{name:v,f:i=>x[i]}]}});
+  const cols=[{name:"(Intercept)",f:()=>1}];
+  for(const t of T){let parts=[{name:"",f:()=>1}];for(const v of t)parts=parts.flatMap(p=>enc[v].map(q=>({name:p.name?p.name+":"+q.name:q.name,f:i=>p.f(i)*q.f(i)})));cols.push(...parts)}
+  const k=cols.length,X=ok.map(i=>cols.map(c=>c.f(i))),Y=ok.map(i=>y[i]);
+  const M=cols.map((_,r)=>cols.map((_,c)=>X.reduce((s,row)=>s+row[r]*row[c],0)).concat([X.reduce((s,row,j)=>s+row[r]*Y[j],0)]));
+  const piv=[];
+  for(let c=0,r=0;c<k;c++){let b=r;for(let i=r+1;i<k;i++)if(Math.abs(M[i][c])>Math.abs(M[b][c]))b=i;if(Math.abs(M[b][c])<1e-10){piv[c]=-1;continue}[M[r],M[b]]=[M[b],M[r]];for(let i=0;i<k;i++)if(i!==r){const m=M[i][c]/M[r][c];for(let j=c;j<=k;j++)M[i][j]-=m*M[r][j]}piv[c]=r;r++}
+  const beta=cols.map((_,c)=>piv[c]<0?null:M[piv[c]][k]/M[piv[c]][c]);
+  return{t:"lm",coef:vec("num",beta,cols.map(c=>c.name)),call:dep({k:"call",f:{k:"id",v:"lm"},args:[{name:"formula",e:{k:"bin",op:"~",l:f.l,r:f.r}}].concat(da?[{name:"data",e:da.e}]:[])}),n:ok.length,dropped:n-ok.length};
+});
+def("coef coefficients",(a,env)=>{const m=ev(a[0].e,env);if(!m||m.t!=="lm")err("coef() needs a model made with lm()");return m.coef});
+def("nobs",(a,env)=>{const m=ev(a[0].e,env);if(!m||m.t!=="lm")err("nobs() needs a model made with lm()");return num([m.n])});
+def("pivot_longer",(a,env)=>{
+  const d=firstDF(a,env),A=a.slice(1),nt=A.find(x=>x.name==="names_to"),vt=A.find(x=>x.name==="values_to"),ca=A.filter(x=>!x.name||x.name==="cols").filter(x=>!x.empty);
+  const {keep}=tidySel(d,ca,env),idc=d.order.filter(k=>!keep.includes(k)),nn=nt?asChr(ev(nt.e,env))[0]:"name",vn=vt?asChr(ev(vt.e,env))[0]:"value";
+  const n=nrow(d),c={};idc.forEach(k=>c[k]=vec(d.cols[k].type,[]));c[nn]=chr([]);const t=topType(keep.map(k=>d.cols[k]));c[vn]=vec(t,[]);
+  for(let i=0;i<n;i++)for(const k of keep){idc.forEach(j=>c[j].v.push(d.cols[j].v[i]));c[nn].v.push(k);c[vn].v.push(coerce(d.cols[k],t)[i])}
+  return mkdf(c,idc.concat(nn,vn),[],true);
+});
+
+/* ---------- printing ---------- */
+function show(v){
+  if(v===undefined)return;
+  if(v===NUL)return say("o","NULL");
+  if(isDF(v))return printDF(v);
+  if(v.t==="fn")return say("o",`function (...) \n<practice console built-in: ${v.name}>`);
+  if(v.t==="formula")return say("o",dep({k:"bin",op:"~",l:v.l,r:v.r}).replace(/^ ~/,"~"));
+  if(v.t==="mat")return printMat(v);
+  if(v.t==="lm"){const nm=v.coef.names,vals=fmtVals(v.coef,false).map(x=>x==="NA"?"NA":x),w=Math.max(...nm.map(z=>z.length),...vals.map(z=>z.length))+2;const lines=["","Call:",v.call,"","Coefficients:"];for(let i=0;i<nm.length;i+=4){lines.push(nm.slice(i,i+4).map(z=>padL(z,w)).join(""));lines.push(vals.slice(i,i+4).map(z=>padL(z,w)).join(""))}if(v.dropped)lines.push("",`(${v.dropped} row${v.dropped>1?"s":""} with missing values left out)`);say("o",lines.join("\n"));return}
+  printVec(v);
+}
+const padL=(s,w)=>s.length>=w?s:" ".repeat(w-s.length)+s;
+const padR=(s,w)=>s.length>=w?s:s+" ".repeat(w-s.length);
+const WIDTH=56;
+function printVec(x){
+  const n=x.v.length;
+  if(!n){say("o",x.type==="num"?"numeric(0)":x.type==="chr"?"character(0)":"logical(0)");return}
+  const vals=fmtVals(x,true);
+  if(x.names){
+    const nm=x.names.map(s=>s==null?"<NA>":s),w=Math.max(...vals.map((s,i)=>Math.max(s.length,nm[i].length)));
+    const per=Math.max(1,Math.floor(WIDTH/(w+1))),lines=x.tbl?[""]:[];
+    for(let i=0;i<n;i+=per){const sl=[...Array(Math.min(per,n-i)).keys()].map(k=>i+k);lines.push(sl.map(k=>padL(nm[k],w)).join(" ")+" ");lines.push(sl.map(k=>padL(vals[k],w)).join(" ")+" ")}
+    say("o",lines.join("\n"));return;
+  }
+  const w=Math.max(...vals.map(s=>s.length)),lab=`[${n}]`.length,per=Math.max(1,Math.floor((WIDTH-lab)/(w+1))),lines=[];
+  for(let i=0;i<n;i+=per){const sl=vals.slice(i,i+per).map(s=>x.type==="chr"?padR(s,w):padL(s,w));lines.push(padL(`[${i+1}]`,lab)+" "+sl.join(" ").replace(/\s+$/,""))}
+  say("o",lines.join("\n"));
+}
+function printDF(d){
+  const n=nrow(d),lines=[];
+  if(d.tbl||d.groups.length)lines.push(`# A tibble: ${n} × ${d.order.length}`);
+  if(d.groups.length)lines.push(`# Groups:   ${d.groups.join(", ")} [${groupsOf(d).length}]`);
+  if(!d.order.length){lines.push("data frame with 0 columns and "+n+" rows");say("o",lines.join("\n"));return}
+  const show=Math.min(n,20),cols=d.order.map(k=>{const c=d.cols[k],s=fmtVals(vec(c.type,c.v.slice(0,show)),false);const w=Math.max(k.length,...s.map(z=>z.length));return{k,s,w,chr:c.type==="chr"}});
+  const rn=[...Array(show).keys()].map(i=>String(i+1)),rw=Math.max(0,...rn.map(s=>s.length));
+  if(!n){say("o",lines.concat([`[1] ${d.order.join(" ")}`,"<0 rows> (or 0-length row.names)"]).join("\n"));return}
+  lines.push(" ".repeat(rw)+" "+cols.map(c=>padL(c.k,c.w)).join(" "));
+  for(let i=0;i<show;i++)lines.push(padR(rn[i],rw)+" "+cols.map(c=>padL(c.s[i],c.w)).join(" "));
+  if(n>show)lines.push(`# ... with ${n-show} more rows`);
+  say("o",lines.join("\n"));
+}
+function printMat(t){
+  const cells=t.m.map(r=>fmtNums(r)),w=Math.max(...t.cols.map(s=>s.length),...cells.flat().map(s=>s.length)),rw=Math.max(...t.rows.map(s=>s.length),t.dn[0].length);
+  const lines=[padR("",rw)+" "+t.dn[1],padR(t.dn[0],rw)+" "+t.cols.map(c=>padL(c,w)).join(" ")];
+  t.rows.forEach((r,i)=>lines.push(padR(r,rw)+" "+cells[i].map(c=>padL(c,w)).join(" ")));
+  say("o",lines.join("\n"));
+}
+function strOut(x){
+  if(isDF(x)){const w=Math.max(...x.order.map(k=>k.length));const lines=[`'data.frame':\t${nrow(x)} obs. of  ${x.order.length} variable${x.order.length===1?"":"s"}:`];for(const k of x.order){const c=x.cols[k],t=c.type==="num"?"num":c.type==="chr"?"chr":"logi";lines.push(` $ ${padR(k,w)}: ${t}  ${fmtVals(vec(c.type,c.v.slice(0,10)),true).join(" ")}${c.v.length>10?" ...":""}`)}say("o",lines.join("\n"));return}
+  if(isVec(x)){const t=x.type==="num"?"num":x.type==="chr"?"chr":"logi";say("o",` ${t} ${x.v.length>1?`[1:${x.v.length}] `:""}${fmtVals(x,true).slice(0,10).join(" ")}${x.v.length>10?" ...":""}`);return}
+  say("o",x===NUL?" NULL":" <object>");
+}
+function sumStats(v){const ok=v.filter(z=>z!=null),na=v.length-ok.length;if(!ok.length)return null;const r=[["Min.",Math.min(...ok)],["1st Qu.",quant(ok,.25)],["Median",quant(ok,.5)],["Mean",ok.reduce((s,z)=>s+z,0)/ok.length],["3rd Qu.",quant(ok,.75)],["Max.",Math.max(...ok)]];return{r,na}}
+const sig4=x=>Number(x.toPrecision(4));
+function summaryOut(x){
+  if(x&&x.t==="lm"){show(x);say("m","Standard errors and p-values from summary(model) need RStudio. Use lmtest::coeftest() there for clustered SEs.");return}
+  if(isVec(x)){
+    if(x.type==="chr"){say("o",`   Length     Class      Mode \n${padL(String(x.v.length),9)} character character `);return}
+    if(x.type==="lgl"){const f=x.v.filter(b=>b===false).length,t=x.v.filter(b=>b===true).length,na=x.v.length-f-t;const v=vec("chr",["logical",String(f),String(t)].concat(na?[String(na)]:[]),["Mode","FALSE","TRUE"].concat(na?["NA's"]:[]));printVec(Object.assign(v,{type:"lgl",v:v.v}));return}
+    const s=sumStats(asNum(x));if(!s){say("o","   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA's \n     NA      NA      NA     NaN      NA      NA "+x.v.length);return}
+    const vals=s.r.map(p=>sig4(p[1])),nm=s.r.map(p=>p[0]);const f=fmtNums(vals);if(s.na){nm.push("NA's");f.push(String(s.na))}
+    const w=Math.max(...nm.map(z=>z.length),...f.map(z=>z.length));say("o",nm.map(z=>padL(z,w)).join(" ")+" \n"+f.map(z=>padL(z,w)).join(" ")+" ");return;
+  }
+  if(isDF(x)){
+    const blocks=x.order.map(k=>{const c=x.cols[k];let rows;if(c.type==="chr")rows=[`Length:${c.v.length}`,"Class :character","Mode  :character"];else{const s=sumStats(asNum(c));rows=s?s.r.map(p=>`${padR(p[0],7)}:${fmtNums([sig4(p[1])])[0]}`):["NA"];if(s&&s.na)rows.push(`NA's   :${s.na}`)}const w=Math.max(k.length,...rows.map(r=>r.length));return{k,rows,w}});
+    const H=Math.max(...blocks.map(b=>b.rows.length)),lines=[blocks.map(b=>padL(b.k,b.w)).join("  ")];
+    for(let i=0;i<H;i++)lines.push(blocks.map(b=>padR(b.rows[i]||"",b.w)).join("  "));
+    say("o",lines.join("\n"));return;
+  }
+  say("o","Length  Class   Mode \n     0   NULL   NULL ");
+}
+function glimpse(d){const w=Math.max(...d.order.map(k=>k.length));const lines=[`Rows: ${nrow(d)}`,`Columns: ${d.order.length}`];if(d.groups.length)lines.push(`Groups: ${d.groups.join(", ")} [${groupsOf(d).length}]`);for(const k of d.order){const c=d.cols[k],t=c.type==="num"?"<dbl>":c.type==="chr"?"<chr>":"<lgl>";lines.push(`$ ${padR(k,w)} ${t} ${fmtVals(c,true).join(", ")}`)}say("o",lines.join("\n"))}
+
+/* ---------- public API ---------- */
+function reset(){G=newGlobal()}
+function run(src){
+  out=[];
+  let prog;
+  try{prog=parse(lex(src))}catch(e){if(e instanceof RErr){src.split("\n").forEach((l,i)=>say("c",(i?"+ ":"> ")+l));say("e","Error: "+e.message);return out}throw e}
+  for(const st of prog){
+    const text=src.slice(st.s,st.end);
+    text.split("\n").forEach((l,i)=>say("c",(i?"+ ":"> ")+l));
+    vis=true;
+    try{const v=ev(st.e,G);if(vis)show(v)}
+    catch(e){if(e instanceof RErr){say("e",(e.call?`Error in ${e.call}:\n  `:"Error: ")+e.message);break}say("e","Error: something went wrong in the practice console ("+e.message+")");break}
+  }
+  return out;
+}
+function sandbox(src){
+  const saveG=G,saveOut=out;G=newGlobal();out=[];let value=null,error=null;
+  try{const prog=parse(lex(src));for(const st of prog){vis=true;value=ev(st.e,G);if(vis)show(value)}}
+  catch(e){error=e instanceof RErr?e.message:"something went wrong ("+e.message+")"}
+  const res={value,error,out};G=saveG;out=saveOut;return res;
+}
+const close=(p,q)=>p===q||(p!=null&&q!=null&&typeof p==="number"&&typeof q==="number"&&Math.abs(p-q)<1e-6);
+function vals(x){return x.type==="lgl"?x.v.map(b=>b==null?null:b?1:0):x.v}
+function same(a,b){
+  if(a&&a.t==="lm")a=a.coef;if(b&&b.t==="lm")b=b.coef;
+  if(isVec(a)&&isVec(b)){if(a.v.length!==b.v.length)return false;const p=vals(a),q=vals(b);return p.every((x,i)=>close(x,q[i])||String(x)===String(q[i]))}
+  if(isDF(a)&&isDF(b)){
+    if(nrow(a)!==nrow(b)||a.order.length!==b.order.length||!b.order.every(k=>a.cols[k]))return false;
+    const key=(d,i)=>b.order.map(k=>{const v=vals(d.cols[k])[i];return typeof v==="number"?Math.round(v*1e6)/1e6:v});
+    const A=[...Array(nrow(a)).keys()].map(i=>JSON.stringify(key(a,i))).sort(),B=[...Array(nrow(b)).keys()].map(i=>JSON.stringify(key(b,i))).sort();
+    return A.every((x,i)=>x===B[i]);
+  }
+  if(isDF(a)&&isVec(b)&&a.order.length===1)return same(a.cols[a.order[0]],b);
+  return false;
+}
+function check(user,ref){const u=sandbox(user),r=sandbox(ref);if(r.error)return{ok:false,out:u.out,error:"(model answer failed: "+r.error+")"};return{ok:!u.error&&same(u.value,r.value),out:u.out,error:u.error}}
+reset();
+return{run,reset,check,sandbox};
+})();
+
+
+</script>
+<script>
+{
+const DF=[[1,"Kenya","K01",24,1],[2,"Kenya","K01",31,1],[3,"Kenya","K02",19,1],[4,"Ghana","G01",27,1],[5,"Ghana","G01",null,1],[6,"Ghana","G02",35,0],[7,"Uganda","U01",22,0],[8,"Uganda","U01",29,1]];
+const LV=["Beginner","Intermediate","Advanced"];
+const CH=[["Getting started","Setup pro","RStudio, objects, data types and functions",0],["Loading data","Data loader","Packages, reading files, checking what you loaded",0],["Cleaning","Data cleaner","Missing values, filtering and new variables",1],["Transforming data","Data shaper","Recoding, ordering, joining, reshaping and counting",1],["Indicators","Indicator builder","Group summaries, targets and confidence intervals",1],["Charts and impact","Impact analyst","Charts, regression and p-values",2],["Advanced methods","Methods expert","Clustering, confounding, DiD, interactions, functions",2],["Reporting and automation","Report writer","Quality checks, exports, automated reports, reproducibility",2]];
+const RANKS=[[0,"Field intern"],[200,"Data assistant"],[450,"M&E officer"],[800,"Data analyst"],[1150,"Senior analyst"],[1500,"M&E lead"]];
+const L=[
+{c:0,id:"rstudio",t:`Meet RStudio`,
+ learn:{what:`RStudio has four panes. The Script (top left) is where you write code you want to keep. The Console (bottom left) is where code runs and results print. The Environment (top right) lists the objects you've made. Files, Plots and Help sit bottom right.`,ana:`The script is your recipe book and the console is the stove. Write the recipe once, then cook it as often as you like.`,code:`# A comment: R ignores anything after #\n2 + 3`,out:`[1] 5`,key:`Write in a script and run each line with Ctrl+Enter. Then your analysis can be repeated and checked.`},
+ cs:{s:`Day 1 at the health NGO. Amani asks you to work out a few numbers for the bed net programme and adds: "Make sure I can rerun your work next month."`,steps:[`"Rerun" means the exact steps must be saved somewhere.`,`Code typed in the console runs once, but it isn't saved as a document.`,`A script (.R file) keeps every step, so anyone can rerun it from top to bottom.`]},
+ type:`choose`,q:`Where should you write the code?`,code:``,opts:[[`In a script (File > New File > R Script)`,1],[`Straight into the console`,0,`Console code runs, but isn't saved as a file you can rerun.`],[`In Excel, then paste the results`,0,`Pasting results breaks the link between data and numbers, so errors creep in.`],[`In a Word document`,0,`Word can't run code.`]],
+ out:`> # Saved as my_analysis.R\n> 2 + 3\n[1] 5`,ex:`Scripts make your work reproducible: the same steps give the same numbers every time.`,
+ learnt:[[`Ctrl+Enter`,`run the current line`],[`# note`,`a comment R ignores`]],
+ bs:[[`Why does reproducibility matter when you report to donors?`,`Donors and auditors may question a figure. A script lets anyone rerun the exact steps and get the same number, shows how each indicator was defined, and makes it quick to update results when new data comes in.`],[`What would you write in comments (#) in your script?`,`What each section does, where the data came from, how each indicator is defined (numerator and denominator), and decisions such as excluding voucher clinics. Comments are notes to your future self and your colleagues.`]]},
+{c:0,id:"assign",t:`Store a number`,
+ learn:{what:`An object is a named box that holds a value. You create one with <-, the assignment arrow. After that you use the name instead of the value.`,ana:`Like labelling a jar: write "coverage" on it, put 0.74 inside, and from then on ask for the jar by name.`,code:`coverage <- 0.74\ncoverage * 100`,out:`[1] 74`,key:`Names are case-sensitive: Coverage and coverage are different objects. Use lowercase with underscores, like ghana_coverage.`},
+ cs:{s:`The Ghana field team reports that 74% of eligible women received a net. Amani wants the number kept in R so it can be reused in tables and charts.`,steps:[`Pick a clear name: coverage.`,`The name goes on the left, the value on the right.`,`Join them with the assignment arrow: name <- value.`]},
+ type:`fill`,q:`Fill the blank with R's assignment arrow.`,code:`coverage ___ 0.74`,ans:[`<-`,`=`],hint:`Two keys: a less-than sign, then a dash.`,
+ out:`> coverage <- 0.74\n> coverage\n[1] 0.74`,ex:`Read <- as "gets": coverage gets 0.74. Typing an object's name prints its value.`,
+ learnt:[[`x <- 5`,`store a value in an object`]],
+ bs:[[`Why use an object instead of typing 0.74 everywhere?`,`If the number changes, for example after cleaning, you update it once and every table and chart that uses it updates too. It also makes code easier to read.`],[`Which name is better: x or kenya_coverage? Why?`,`kenya_coverage, because it says what the value is. Clear names make a script explain itself; x makes readers guess.`]]},
+{c:0,id:"vector",t:`Average of a 0/1 variable`,
+ learn:{what:`A vector is a set of values of the same type, made with c() for "combine". Most R functions work on a whole vector at once.`,ana:`A vector is one column of a clinic register: one value per woman.`,code:`got_net <- c(1, 1, 0, 1)\nsum(got_net)\nlength(got_net)`,out:`[1] 3\n[1] 4`,key:`For 0/1 data, mean() = sum ÷ length = the share with a 1. That's how every coverage % is calculated.`},
+ cs:{s:`At one clinic, four registered women were traced at home. Three had received a net and one had not. You coded them 1 = received, 0 = not.`,steps:[`Coverage = women who received a net ÷ all eligible women.`,`Here that's 3 ÷ 4.`,`mean() of a 0/1 vector does exactly that division.`]},
+ type:`choose`,q:`What does R print?`,code:`got_net <- c(1, 1, 0, 1)\nmean(got_net)`,opts:[[`[1] 0.75`,1],[`[1] 3`,0,`That's sum(got_net): the number of 1s.`],[`[1] 4`,0,`That's length(got_net): how many values there are.`],[`[1] 0.5`,0,`Count again: three of the four values are 1.`]],
+ out:`> mean(got_net)\n[1] 0.75`,ex:`The mean of a 0/1 variable is a proportion: 75% coverage.`,
+ learnt:[[`c(1, 0, 1)`,`combine values into a vector`],[`mean(x)`,`average; for 0/1 data, a %`]],
+ bs:[[`Why code yes/no answers as 1/0 instead of "yes"/"no" text?`,`Numbers let you calculate directly: mean() gives the %, sum() gives the count. Text has to be converted first, and spelling variants like "Yes" and "yes " cause errors.`],[`If 30 of 40 women got a net, what's the coverage?`,`30 ÷ 40 = 0.75, so 75%. In R: mean(c(rep(1, 30), rep(0, 10))) gives 0.75.`]]},
+{c:0,id:"types",t:`Types of data`,
+ learn:{what:`Every value has a type. Numbers are numeric (24), text is character ("Kenya", always in quotes), and TRUE/FALSE values are logical. class() tells you the type.`,ana:`Like the boxes on a paper form: some take numbers, some take names, some are tick boxes.`,code:`class(24)\nclass("Kenya")\nclass(TRUE)`,out:`[1] "numeric"\n[1] "character"\n[1] "logical"`,key:`Numbers stored as text can't be averaged. If mean() complains, check class() first and convert with as.numeric().`},
+ cs:{s:`A colleague imported a survey from Excel. Ages came through as text like "24", and mean(age) gives a warning and NA.`,steps:[`Check the column's type with class().`,`Anything in quotes is character, even if it looks like a number.`,`Convert with as.numeric() before calculating.`]},
+ type:`choose`,q:`What does R print?`,code:`class("24")`,opts:[[`[1] "character"`,1],[`[1] "numeric"`,0,`The quotes make it text: "24" is a word that happens to contain digits.`],[`[1] "logical"`,0,`Logical values are only TRUE and FALSE.`],[`[1] 24`,0,`class() reports the type, not the value.`]],
+ out:`> class("24")\n[1] "character"\n> as.numeric("24")\n[1] 24`,ex:`Quotes make text. as.numeric() turns "24" into the number 24.`,
+ learnt:[[`class(x)`,`check a value's type`],[`as.numeric(x)`,`convert text to a number`]],
+ bs:[[`Why might numbers arrive as text when you import data?`,`Excel cells formatted as text, entries like "24 yrs" or "n/a" mixed into a column, or commas used as thousands separators. One bad cell can turn a whole column into text.`],[`What happens with as.numeric("n/a")?`,`R returns NA with a warning, because "n/a" isn't a number. That's useful: count the new NAs to see how many values couldn't be converted.`]]},
+{c:0,id:"func",t:`Functions and arguments`,
+ learn:{what:`A function does one job: name(input, options). The input comes first. Options, called arguments, are written name = value.`,ana:`A function is a machine: put in the raw material, set the dials, get the product. round() is a machine whose dial is called digits.`,code:`round(0.74319, digits = 1)`,out:`[1] 0.7`,key:`Type ?round in the console to open the help page for any function. It lists every argument.`},
+ cs:{s:`Your coverage result prints as 0.7431907. Amani says the report table must show two decimal places.`,steps:[`Find a function that rounds: round().`,`Its first input is the number.`,`Set the digits argument to 2.`]},
+ type:`choose`,q:`What does R print?`,code:`round(0.7431907, digits = 2)`,opts:[[`[1] 0.74`,1],[`[1] 0.7431907`,0,`round() changes what's printed: digits = 2 keeps two decimals.`],[`[1] 1`,0,`That's what digits = 0 would give.`],[`[1] 74`,0,`That needs multiplying by 100; round() doesn't do that.`]],
+ out:`> round(0.7431907, digits = 2)\n[1] 0.74`,ex:`0.7431907 is the input and digits = 2 is the argument.`,
+ learnt:[[`round(x, digits = 2)`,`round a number`],[`?round`,`open a help page`]],
+ bs:[[`How would you show 0.7431907 as a percentage with one decimal?`,`round(0.7431907 * 100, digits = 1) gives 74.3. Or scales::percent(0.7431907, accuracy = 0.1) gives "74.3%".`],[`Why round only at the end, not during calculations?`,`Rounding early loses precision and small errors add up. Calculate with full precision and round only for display.`]]},
+{c:1,id:"pkg",t:`Load the right package`,
+ learn:{what:`Packages add specialist tools to R. Install a package once with install.packages("name"), then load it every session with library(name).`,ana:`install.packages() is buying a book for your shelf. library() is taking it off the shelf to read today.`,code:`install.packages("haven")  # once\nlibrary(haven)             # every session`,out:`> library(haven)\n>`,key:`No output after library() means it worked. "there is no package called ..." means you need to install it first.`},
+ cs:{s:`The replication package's data files end in .dta. Amani says: "That's Stata format. Base R can't open it on its own."`,steps:[`You need a package that reads other software's files.`,`haven reads Stata (.dta), SPSS (.sav) and SAS files.`,`Load it with library().`]},
+ type:`fill`,q:`Which package reads Stata, SPSS and SAS files?`,code:`library(___)`,ans:[`haven`],hint:`Sounds like a safe place: h _ _ _ n.`,
+ out:`> library(haven)\n>`,ex:`haven is now loaded for this session.`,
+ learnt:[[`install.packages("x")`,`install once`],[`library(haven)`,`load each session`]],
+ bs:[[`You run library(haven) and get "there is no package called haven". What do you do?`,`Run install.packages("haven") once (it needs internet), then run library(haven) again.`],[`Which packages does an M&E analyst use most?`,`haven for Stata and SPSS files, readxl and writexl for Excel, dplyr for cleaning and summarising, ggplot2 for charts, janitor for quick tables, and sandwich or fixest for regression with clustered errors.`]]},
+{c:1,id:"read",t:`Read the survey file`,
+ learn:{what:`Reading a file creates a data frame: a table where each row is an observation (one woman) and each column is a variable (age, got_net). Store it in an object to work with it.`,ana:`Like opening a spreadsheet, except the file is never changed: R works on a copy in memory.`,code:`r4 <- read_dta("R4_GUK.dta")\nclass(r4)`,out:`[1] "tbl_df" "tbl" "data.frame"`,key:`Your raw data stays untouched. Every change happens in R and is recorded in your script.`},
+ cs:{s:`The ANC client survey (R4) traced pregnant women at home to check whether they really got a net. You need it loaded as r4.`,steps:[`Use haven's reading function for .dta files.`,`Give it the file name in quotes.`,`Store the result: r4 <- ...`]},
+ type:`fill`,q:`Which function reads a .dta file?`,code:`r4 <- ___("R4_GUK.dta")`,ans:[`read_dta`,`haven::read_dta`],hint:`read_ plus the file extension.`,
+ out:`> r4 <- read_dta("R4_GUK.dta")\n>`,ex:`r4 now holds the whole survey as a data frame.`,
+ learnt:[[`read_dta("f.dta")`,`open a Stata file`]],
+ bs:[[`Why is it good that R never changes the original data file?`,`The raw data is your evidence. If a cleaning step is wrong, you fix the script and rerun; the original is always there. Editing raw files by hand leaves no trail.`],[`How would you read a CSV or an Excel file?`,`read.csv("file.csv") for CSV, and readxl::read_excel("file.xlsx") for Excel.`]]},
+{c:1,id:"dim",t:`How big is it?`,
+ learn:{what:`Always check what you loaded. dim() gives rows and columns, nrow() and ncol() give each one, and names() lists the variable names.`,ana:`Like counting the forms in a box before data entry: you should know how many to expect.`,code:`nrow(r4)\nncol(r4)`,out:`[1] 3271\n[1] 931`,key:`Compare the row count with the study's sample size. A big difference means the wrong file or a loading problem.`},
+ cs:{s:`The paper says about 3,000 women were surveyed across three countries. You want to confirm your file matches.`,steps:[`You need the size, not the contents.`,`One function gives rows and columns together.`,`It's short for "dimensions".`]},
+ type:`choose`,q:`Which command shows the number of rows (women) and columns (variables)?`,code:``,opts:[[`dim(r4)`,1],[`head(r4)`,0,`head() shows the first 6 rows, not the size.`],[`names(r4)`,0,`names() lists the variable names.`],[`summary(r4)`,0,`summary() prints statistics for all 931 columns.`]],
+ out:`> dim(r4)\n[1] 3271  931`,ex:`3,271 women and 931 variables: it matches the study.`,
+ learnt:[[`dim(df)`,`rows and columns`],[`names(df)`,`variable names`]],
+ bs:[[`The data has 931 variables. How do you find the one you need?`,`Search the names with grep("net", names(r4), value = TRUE), read variable labels with attr(r4$got_net_vis1, "label"), and match questions in the questionnaire to variable names.`],[`What would you suspect if nrow() returned 300 instead of 3,271?`,`The wrong or a partial file, a filter applied by mistake, or a loading error. Check the file name and the README.`]]},
+{c:1,id:"head",t:`First look at the rows`,
+ learn:{what:`head() shows the first rows, str() shows each variable's type, and summary() gives quick statistics. Together they're your first look at any dataset.`,ana:`Flicking through the first pages of a register before you analyse it.`,code:`str(df)`,out:`'data.frame': 8 obs. of 5 variables:\n $ id     : num  1 2 3 4 5 6 7 8\n $ country: chr  "Kenya" "Kenya" "Kenya" "Ghana" ...\n $ age    : num  24 31 19 27 NA 35 22 29`,key:`Look for odd values early: ages of 150, codes like 99 or -9 that mean "missing", or text where numbers should be.`},
+ cs:{s:`Before calculating anything, Amani asks: "What does one row actually look like?"`,steps:[`You want to see rows, not the size.`,`The function is named after the top of something.`,`head(df) shows the first rows.`]},
+ type:`choose`,q:`Which command shows the first rows of df?`,code:``,opts:[[`head(df)`,1],[`tail(df)`,0,`tail() shows the last rows.`],[`dim(df)`,0,`dim() gives only the size.`],[`mean(df)`,0,`mean() needs one numeric column, not a whole table.`]],
+ out:`> head(df, 3)\n  id country clinic age got_net\n1  1   Kenya    K01  24       1\n2  2   Kenya    K01  31       1\n3  3   Kenya    K02  19       1`,ex:`Each row is one woman; each column is one question.`,
+ learnt:[[`head(df)`,`first rows`],[`str(df)`,`variable types`]],
+ bs:[[`What red flags do you look for on a first look at survey data?`,`Impossible values (age 150), codes like 99 or -9 meaning missing, text in number columns, duplicate IDs, and many blanks in a key variable.`],[`What does View(df) do?`,`It opens the whole table in a spreadsheet-like tab in RStudio, where you can sort and filter by eye. Good for exploring, but never edit there: those changes aren't in your script.`]]},
+{c:2,id:"na",t:`The missing age`,
+ learn:{what:`NA means "not available": the value is missing. Any calculation that includes NA returns NA, because R can't know the answer. df$age picks the age column from df.`,ana:`If one woman's age is unknown, nobody can tell you the exact average age of the group.`,code:`df$age`,out:`[1] 24 31 19 27 NA 35 22 29`,key:`Missing data is information. Always count it with sum(is.na(df$age)).`},
+ cs:{s:`Woman 5's age wasn't recorded at the interview. Amani asks for the average age of respondents.`,steps:[`Pick the age column with df$age.`,`Spot the NA in the data peek.`,`Predict what R does when one value is unknown.`]},
+ type:`choose`,q:`What does R return?`,code:`mean(df$age)`,opts:[[`[1] NA`,1],[`[1] 26.71`,0,`R won't skip missing values silently. You only get this after removing the NA.`],[`Error`,0,`No error: R returns NA as a warning sign.`],[`[1] 0`,0,`Missing isn't zero; R keeps them apart.`]],
+ out:`> mean(df$age)\n[1] NA`,ex:`R makes you decide how to handle missing data instead of hiding it.`,
+ learnt:[[`df$age`,`pick one column`],[`NA`,`a missing value`]],
+ bs:[[`Why might age be missing in a survey?`,`The respondent didn't know or refused, the enumerator skipped it, the question didn't apply (skip logic), or there was a data entry error.`],[`When is dropping missing values risky?`,`When the missing cases differ from the rest. For example, if women who didn't get a net were harder to find, dropping them makes coverage look better than it really is.`]]},
+{c:2,id:"narm",t:`Skip the missing value`,
+ learn:{what:`Most summary functions accept na.rm = TRUE, which removes NAs before calculating. is.na() marks each missing value as TRUE.`,ana:`Working out the average age of the women whose age you know, and saying how many you left out.`,code:`is.na(df$age)\nsum(is.na(df$age))`,out:`[1] FALSE FALSE FALSE FALSE  TRUE FALSE FALSE FALSE\n[1] 1`,key:`Report the n behind every figure, for example "mean age 26.7 years (n = 7; 1 missing)".`},
+ cs:{s:`Amani still needs the average age, and wants to know how many ages were missing.`,steps:[`Keep using mean() on df$age.`,`Add the argument that removes NAs.`,`It's na.rm, set to TRUE.`]},
+ type:`fill`,q:`Fill in the argument name.`,code:`mean(df$age, ___ = TRUE)`,ans:[`na.rm`],hint:`Short for "NA remove".`,
+ out:`> mean(df$age, na.rm = TRUE)\n[1] 26.71429\n> sum(is.na(df$age))\n[1] 1`,ex:`Mean age 26.7 years, from 7 women, with 1 missing.`,
+ learnt:[[`na.rm = TRUE`,`ignore missing values`],[`is.na(x)`,`find missing values`]],
+ bs:[[`How would you write this result in a report?`,`"Mean age was 26.7 years (n = 7; age missing for 1 respondent)."`],[`How do you count missing values in every column at once?`,`colSums(is.na(df)) gives the number missing in each column.`]]},
+{c:2,id:"filter",t:`Drop the voucher clinics`,
+ learn:{what:`filter() from dplyr keeps the rows that meet a condition. Conditions use comparisons: == equal, != not equal, > greater than, <= at most. The pipe %>% passes data from one step to the next.`,ana:`A sieve: only rows that pass the test go through.`,code:`df %>% filter(country == "Kenya")`,out:`  id country clinic age got_net\n1  1   Kenya    K01  24       1\n2  2   Kenya    K01  31       1\n3  3   Kenya    K02  19       1`,key:`= assigns, == tests. Mixing them up is the most common beginner error.`},
+ cs:{s:`In Ghana, some clinics used vouchers (V = 1), a different delivery model. The paper's main results leave them out, and so must you, to compare like with like.`,steps:[`You want to keep rows, so use filter().`,`The condition is "V equals 0".`,`Testing equality needs ==.`]},
+ type:`fill`,q:`Keep only rows where V equals 0.`,code:`library(dplyr)\nr4_main <- r4 %>% filter(V ___ 0)`,ans:[`==`],hint:`Comparing needs two equals signs.`,
+ out:`> r4_main <- r4 %>% filter(V == 0)\n> nrow(r4_main)\n[1] 2805`,ex:`2,805 women remain once the 466 voucher-clinic women are set aside.`,
+ learnt:[[`filter(V == 0)`,`keep matching rows`],[`%>%`,`pipe: "and then"`]],
+ bs:[[`Why leave voucher clinics out of the main comparison?`,`Vouchers were a different delivery model, tested only in Ghana. Including them mixes two programmes and makes Ghana's coverage impossible to compare with Kenya and Uganda.`],[`How would you keep only Kenyan women aged under 25?`,`df %>% filter(country == "Kenya", age < 25). A comma inside filter() means AND.`]]},
+{c:2,id:"mutate",t:`Create a new variable`,
+ learn:{what:`mutate() adds a new column built from existing ones. It's how you create flags, groups and indicators.`,ana:`Adding a new column to your register and filling it in with a rule.`,code:`df %>% mutate(missed = 1 - got_net)`,out:`  id got_net missed\n1  1       1      0\n6  6       0      1\n7  7       0      1`,key:`A comparison like age < 20 gives TRUE or FALSE. mean() of TRUE/FALSE also gives a proportion.`},
+ cs:{s:`Teenage pregnancy is a Ministry priority. Amani asks you to flag women under 20, so you can check whether they're being reached.`,steps:[`Use mutate() to add a column called teen.`,`The rule is "age is below 20".`,`"Below" is the less-than sign.`]},
+ type:`fill`,q:`Flag women younger than 20.`,code:`df <- df %>% mutate(teen = age ___ 20)`,ans:[`<`],hint:`The less-than sign.`,
+ out:`> df %>% select(id, age, teen) %>% head(4)\n  id age  teen\n1  1  24 FALSE\n2  2  31 FALSE\n3  3  19  TRUE\n4  4  27 FALSE`,ex:`Woman 3 is flagged. Woman 5 gets NA, because her age is missing.`,
+ learnt:[[`mutate(new = ...)`,`create a variable`]],
+ bs:[[`How would you create age groups like 15-19, 20-24 and 25+?`,`mutate(age_group = cut(age, breaks = c(14, 19, 24, Inf), labels = c("15-19", "20-24", "25+"))). cut() turns numbers into bands.`],[`Why create new variables in R rather than in Excel?`,`The rule is written in the script, applied the same way to every row, and rerun automatically if the data changes. Hand edits in Excel are invisible and error-prone.`]]},
+{c:3,id:"casewhen",t:`Recode into groups`,
+ learn:{what:`case_when() recodes a variable with rules written as condition ~ value. Rules are checked from top to bottom, and the first one that's TRUE wins.`,ana:`A sorting desk with labelled trays: under 20 goes in this tray, under 30 in the next, everyone else in the last.`,code:`df %>% mutate(size = case_when(\n  age < 25 ~ "young",\n  age >= 25 ~ "older"))`,out:`  id age  size\n1  1  24 young\n2  2  31 older\n5  5  NA  <NA>`,key:`Rows that match no rule get NA. That's what you want: a missing age should stay missing, not be forced into a group.`},
+ cs:{s:`The Ministry reports results in three age bands: teens (under 20), 20-29 and 30+. Amani asks you to create age_group.`,steps:[`Use mutate() with case_when().`,`Write one rule per band, from top to bottom.`,`The last band is age 30 or more: "greater than or equal to".`]},
+ type:`fill`,q:`Complete the rule for the 30+ band.`,code:`df <- df %>% mutate(age_group = case_when(\n  age < 20 ~ "Teen",\n  age < 30 ~ "20-29",\n  age ___ 30 ~ "30+"))`,ans:[`>=`],hint:`"Greater than or equal to" takes two characters.`,
+ out:`> count(df, age_group)\n  age_group n\n1     20-29 4\n2       30+ 2\n3      Teen 1\n4      <NA> 1`,ex:`Each woman lands in exactly one band; woman 5 stays NA because her age is missing.`,
+ learnt:[[`case_when(cond ~ value)`,`recode with rules`]],
+ bs:[[`Why not write the last rule as TRUE ~ "30+", a catch-all?`,`A catch-all also catches missing ages, so woman 5 would be wrongly counted as 30+. Writing the real condition keeps missing values as NA.`],[`How would you recode got_net 1/0 as "Received"/"Not received"?`,`mutate(net_label = if_else(got_net == 1, "Received", "Not received")). if_else() is the simple two-way version of case_when().`]]},
+{c:3,id:"factor",t:`Put groups in order`,
+ learn:{what:`A factor is a categorical variable with a fixed set of levels in a set order. Tables and charts follow that order; without it, R sorts text alphabetically.`,ana:`Seating guests by a seating plan instead of alphabetically by surname.`,code:`df$age_group <- factor(df$age_group,\n  levels = c("Teen", "20-29", "30+"))\nlevels(df$age_group)`,out:`[1] "Teen"  "20-29" "30+"`,key:`Order age bands, rating scales (Poor to Excellent) and quarters logically. Alphabetical order is rarely what readers expect.`},
+ cs:{s:`Your coverage chart shows Ghana, Kenya, Uganda: alphabetical. Amani wants Kenya first as the best performer, then Ghana, then Uganda.`,steps:[`Alphabetical order comes from treating country as plain text.`,`Turn it into a factor.`,`List the levels in the order you want.`]},
+ type:`choose`,q:`Which code orders the countries Kenya, Ghana, Uganda?`,code:``,opts:[[`factor(country, levels = c("Kenya", "Ghana", "Uganda"))`,1],[`sort(country)`,0,`sort() puts text in alphabetical order: Ghana, Kenya, Uganda.`],[`as.numeric(country)`,0,`That turns text into NA; country names aren't numbers.`],[`rev(country)`,0,`rev() only reverses the current order of the values.`]],
+ out:`> levels(results$country)\n[1] "Kenya"  "Ghana"  "Uganda"`,ex:`Charts and tables now show Kenya, Ghana, Uganda in that order.`,
+ learnt:[[`factor(x, levels = ...)`,`fix the order of groups`]],
+ bs:[[`How would you order bars from highest to lowest coverage automatically?`,`Use reorder() in the chart: aes(x = reorder(country, -coverage), y = coverage). Or forcats::fct_reorder(country, coverage, .desc = TRUE).`],[`Why store satisfaction answers (Poor, Fair, Good) as an ordered factor?`,`So tables and charts show them in their natural order, and so R knows Good ranks above Fair if you analyse them as ordinal data.`]]},
+{c:3,id:"join",t:`Join two tables`,
+ learn:{what:`A join combines two tables using a shared ID column. left_join(x, y, by = "id") keeps every row of x and adds the matching columns from y.`,ana:`Stapling each clinic's profile to every woman's form, matched by the clinic code.`,code:`clinics <- data.frame(\n  clinic = c("K01", "K02", "G01", "G02", "U01"),\n  type   = c("Gov", "Mission", "Gov", "Gov", "Mission"))`,out:`  clinic    type\n1    K01     Gov\n2    K02 Mission\n3    G01     Gov`,key:`Check the row count before and after a join. If it grows, the ID wasn't unique in the second table and rows were duplicated.`},
+ cs:{s:`The clinic census says whether each clinic is government or mission-run. Amani asks: "Is coverage different by clinic type?" You need the type on every woman's row.`,steps:[`The ID shared by both tables is clinic.`,`Keep all the women (rows of df) and add each clinic's type.`,`That's a left join.`]},
+ type:`fill`,q:`Which function keeps all rows of df and adds the clinic type?`,code:`df <- df %>% ___(clinics, by = "clinic")`,ans:[`left_join`,`dplyr::left_join`],hint:`It keeps everything on the left: ____ _join.`,
+ out:`> df %>% select(id, clinic, type) %>% head(4)\n  id clinic    type\n1  1    K01     Gov\n2  2    K01     Gov\n3  3    K02 Mission\n4  4    G01     Gov\n> nrow(df)\n[1] 8`,ex:`Every woman now carries her clinic's type, and there are still 8 rows: nothing was duplicated.`,
+ learnt:[[`left_join(x, y, by = "id")`,`add columns from another table`]],
+ bs:[[`What's the difference between left_join() and inner_join()?`,`left_join() keeps every row of the first table, and unmatched rows get NA. inner_join() keeps only rows found in both tables, so unmatched women would silently disappear.`],[`After a join, nrow() jumps from 8 to 11. What happened?`,`The ID wasn't unique in the second table: a clinic appears more than once, so its women were copied. Check with clinics %>% count(clinic) %>% filter(n > 1).`]]},
+{c:3,id:"pivot",t:`Reshape: wide to long`,
+ learn:{what:`Data comes wide (one column per year) or long (one row per country per year). pivot_longer() turns wide into long and pivot_wider() does the reverse. ggplot and most analysis prefer long data.`,ana:`Turning a table with years across the top into a list where each line is one country in one year.`,code:`wide\n#   country cov_2019 cov_2020\n# 1   Kenya     0.85     0.90`,out:`long\n#   country     year coverage\n# 1   Kenya cov_2019     0.85\n# 2   Kenya cov_2020     0.90`,key:`Tidy data rule: one row per observation, one column per variable. Year is a variable, so it belongs in a column, not in the column headers.`},
+ cs:{s:`The Ministry sent coverage for 2019 and 2020 as separate columns (illustrative figures). You want a line chart of change over time, which needs year in its own column.`,steps:[`Right now each year is a column: that's wide.`,`You need one row per country per year: that's long.`,`The function that makes data longer is pivot_longer().`]},
+ type:`choose`,q:`Which function turns cov_2019 and cov_2020 into rows?`,code:`wide %>% ___(cols = c(cov_2019, cov_2020),\n             names_to = "year", values_to = "coverage")`,opts:[[`pivot_longer`,1],[`pivot_wider`,0,`That goes the other way: long to wide.`],[`group_by`,0,`group_by() splits rows into groups; it doesn't reshape.`],[`left_join`,0,`A join combines two tables; here there's only one.`]],
+ out:`  country     year coverage\n1   Kenya cov_2019     0.85\n2   Kenya cov_2020     0.90\n3   Ghana cov_2019     0.70`,ex:`Each row is now one country in one year, ready for geom_line(). (Values are illustrative.)`,
+ learnt:[[`pivot_longer()`,`wide to long`],[`pivot_wider()`,`long to wide`]],
+ bs:[[`How would you turn "cov_2019" into just 2019?`,`Add names_prefix = "cov_" inside pivot_longer(), then convert with mutate(year = as.numeric(year)).`],[`When would you use pivot_wider()?`,`For presentation tables, such as countries as rows and years as columns in a report, or to put baseline and endline side by side to calculate the change.`]]},
+{c:3,id:"count",t:`Quick counts and cross-tabs`,
+ learn:{what:`count() tallies rows per group. Add a second variable for a cross-tab, then mutate() a percentage. janitor's tabyl() does the same with percentages built in.`,ana:`Tallying forms into a grid: one row per country, one column per answer.`,code:`df %>% count(country, got_net)`,out:`  country got_net n\n1   Ghana       0 1\n2   Ghana       1 2\n3   Kenya       1 3\n4  Uganda       0 1\n5  Uganda       1 1`,key:`Look at counts before percentages: 50% of 2 women is very different from 50% of 2,000.`},
+ cs:{s:`Before calculating coverage, Amani asks: "How many women do we have in each country?"`,steps:[`You want the number of rows per country.`,`count() does group_by() and n() in one step.`,`Check your answer against the data peek.`]},
+ type:`choose`,q:`What does df %>% count(country) show?`,code:`df %>% count(country)`,opts:[[`Ghana 3, Kenya 3, Uganda 2`,1],[`Ghana 2, Kenya 3, Uganda 1`,0,`That counts only women who got a net. count(country) counts every row.`],[`Kenya 3, Ghana 3, Uganda 2`,0,`Right numbers, but count() sorts the groups alphabetically.`],[`8`,0,`That's nrow(df). count(country) gives one row per country.`]],
+ out:`> df %>% count(country)\n  country n\n1   Ghana 3\n2   Kenya 3\n3  Uganda 2`,ex:`count() is the fastest way to check group sizes.`,
+ learnt:[[`count(df, x, y)`,`tally rows per group`],[`tabyl(df, x, y)`,`cross-tab with janitor`]],
+ bs:[[`How would you add a percentage column to a count?`,`df %>% count(country) %>% mutate(pct = n / sum(n) * 100). With janitor: tabyl(df, country) %>% adorn_pct_formatting().`],[`Why check group sizes before reporting percentages?`,`Small groups give unstable percentages: a clinic with 2 women swings from 50% to 100% with one person. Flag or combine small groups.`]]},
+{c:4,id:"pipeline",t:`Build the coverage pipeline`,
+ learn:{what:`group_by() splits the data into groups and summarise() calculates one row per group. Chained with %>%, they turn thousands of rows into an indicator table.`,ana:`Sorting forms into one pile per country, then counting each pile.`,code:`df %>%\n  group_by(country) %>%\n  summarise(n = n())`,out:`  country     n\n1 Ghana       3\n2 Kenya       3\n3 Uganda      2`,key:`Always include n = n() in summary tables, so readers see how many people each figure rests on.`},
+ cs:{s:`The Ministry wants coverage by country for its quarterly review.`,steps:[`Start with the data: df.`,`Drop rows where the outcome is missing.`,`Group by country, then summarise with mean(got_net).`]},
+ type:`order`,q:`Click the lines in the right order. Click a line in the editor to remove it.`,lines:[`df %>%`,`  filter(!is.na(got_net)) %>%`,`  group_by(country) %>%`,`  summarise(coverage = mean(got_net))`],mix:[2,0,3,1],hint:`Start with the data. Filter before grouping; summarise comes last.`,
+ out:`# A tibble: 3 x 2\n  country coverage\n  <chr>      <dbl>\n1 Ghana      0.667\n2 Kenya      1    \n3 Uganda     0.5  `,ex:`This same pattern produced the paper's Table 2 from 2,028 women.`,
+ learnt:[[`group_by(country)`,`split into groups`],[`summarise(...)`,`one row per group`]],
+ bs:[[`How would you also show how many women are behind each figure?`,`Add n = n() inside summarise(): summarise(n = n(), coverage = mean(got_net)).`],[`How would you get coverage by clinic instead?`,`Use group_by(country, clinic). You get one row per clinic, which helps find low performers.`]]},
+{c:4,id:"target",t:`Compare with the target`,
+ learn:{what:`An indicator only means something against a target or benchmark. Compare results with targets to judge performance and flag who is behind.`,ana:`A thermometer reading means little until you know what "normal" is.`,code:`results %>% mutate(met_target = coverage >= 0.8)`,out:`  country coverage met_target\n1 Ghana      0.667      FALSE\n2 Kenya      1           TRUE\n3 Uganda     0.5        FALSE`,key:`Targets come from the logframe or results framework. Always show the target next to the result.`},
+ cs:{s:`The programme logframe sets an 80% coverage target for eligible pregnant women. Your pipeline gave Ghana 0.667, Kenya 1 and Uganda 0.5.`,steps:[`Turn the target into a decimal: 80% = 0.8.`,`Compare each country's coverage with 0.8.`,`Only values of 0.8 or more meet it.`]},
+ type:`choose`,q:`Which country met the 80% target?`,code:``,opts:[[`Kenya`,1],[`Ghana`,0,`Ghana is 2 of 3 women, which is 67%.`],[`Uganda`,0,`Uganda is 1 of 2 women, which is 50%.`],[`All three`,0,`Only one is at or above 0.8.`]],
+ out:`> results %>% filter(coverage >= 0.8)\n  country coverage\n1 Kenya          1`,ex:`In the real data: Kenya 90%, Ghana 74%, Uganda 63%. Kenya meets the target there too.`,
+ learnt:[[`>= 0.8`,`compare with a target`]],
+ bs:[[`Ghana misses the target. What would you ask next?`,`Why were women missed: stock-outs, not being offered a net, or refusing one? Which clinics are lowest? Did it change over time? The quality questions (reasons for not receiving a net) help answer this.`],[`Should all three countries have the same target?`,`Not always. Baselines differ, so targets are often set per context, but a shared minimum standard allows fair comparison.`]]},
+{c:4,id:"ci",t:`How sure are we?`,
+ learn:{what:`A sample gives an estimate, not the exact truth. A 95% confidence interval (CI) shows the range the true value probably lies in. Wider intervals mean less certainty, usually because the sample is smaller.`,ana:`A weather forecast: "25 to 28 degrees" is more honest than "26.5".`,code:`# Coverage with 95% CI (real data)\n# Kenya   0.90  (0.85 to 0.96)\n# Uganda  0.63  (0.56 to 0.71)`,out:``,key:`If two intervals don't overlap, the difference is very likely real. If they overlap a lot, be careful about claiming a difference.`},
+ cs:{s:`A county official says: "Uganda's 63% is basically the same as Kenya's 90%. It's just sampling noise."`,steps:[`Find each country's interval.`,`Kenya's lowest plausible value is 0.85; Uganda's highest is 0.71.`,`Ask: do the two ranges overlap at all?`]},
+ type:`choose`,q:`Is Kenya's coverage really higher than Uganda's?`,code:``,opts:[[`Yes: the intervals don't overlap`,1],[`No: survey numbers are all noise`,0,`Sampling error can be measured. The CIs show its size, and it can't explain a 27-point gap.`],[`We can't say without surveying everyone`,0,`That's exactly what CIs are for: drawing conclusions from a sample.`],[`Only if the sample sizes are equal`,0,`Unequal samples are fine; each CI already reflects its own sample size.`]],
+ out:`> # Kenya 0.85 to 0.96 vs Uganda 0.56 to 0.71\n> # No overlap: the gap is real`,ex:`The gap is far bigger than sampling error, so you can report it with confidence.`,
+ learnt:[[`95% CI`,`likely range of the true value`]],
+ bs:[[`Why are confidence intervals wider for small samples?`,`With few observations each one moves the average a lot, so we're less sure where the true value is. More data narrows the interval.`],[`Why did the analysis "cluster" errors by clinic?`,`Women at the same clinic share staff and stock, so their outcomes are linked. Treating them as independent overstates precision; clustering widens the CI to stay honest.`]]},
+{c:5,id:"chart",t:`Pick the chart layer`,
+ learn:{what:`ggplot2 builds charts in layers: the data, an aes() mapping (what goes on x and y), a geom (the shape), then labels. Layers are joined with +.`,ana:`Making a poster: the board (data), where things go (aes), what you stick on (geom), then the titles.`,code:`ggplot(results, aes(x = country, y = coverage)) +\n  geom_col() +\n  labs(title = "Coverage by country")`,out:`# A bar chart appears in the Plots pane`,key:`Match the chart to the message: bars to compare groups, lines for trends over time, points for relationships.`},
+ cs:{s:`Amani needs one chart for the donor report comparing coverage across the three countries. The results table already holds each country's value.`,steps:[`You're comparing separate groups, so bars fit.`,`The heights are already calculated.`,`Pick the geom that draws bars from values you supply.`]},
+ type:`choose`,q:`Which layer draws bars at those heights?`,code:`ggplot(results, aes(x = country, y = coverage)) +\n  ___()`,opts:[[`geom_col`,1],[`geom_bar`,0,`geom_bar() counts rows itself. Use it on raw data, not values you've already calculated.`],[`geom_line`,0,`Lines suit trends over time, not separate countries.`],[`geom_point`,0,`That draws dots. Fine, but bars read faster for coverage.`]],
+ out:`> ggsave("coverage.png")\nSaving 7 x 4.5 in image`,ex:`geom_col() draws one bar per country at its coverage value.`,
+ learnt:[[`geom_col()`,`bars from values`],[`ggsave("f.png")`,`save a chart`]],
+ bs:[[`What makes a chart ready for a donor report?`,`A title that states the finding ("Kenya reached 9 in 10 eligible women"), labelled axes with units, values on the bars, a source note, and error bars where they matter.`],[`Which chart would show coverage month by month?`,`A line chart, geom_line(), with month on the x axis, because it shows a trend over time.`]]},
+{c:5,id:"lm",t:`Model the experiment`,
+ learn:{what:`Regression measures how an outcome changes with a factor. lm(outcome ~ factors) fits it. In a randomised experiment, the coefficient on the treatment is its causal effect.`,ana:`Comparing average coverage in clinics that got the incentive with those that didn't, while holding other things fixed.`,code:`# Illustration with made-up clinic data\nlm(coverage ~ distance_km, data = clinics)`,out:`Coefficients:\n(Intercept)  distance_km\n      0.920       -0.020`,key:`Random assignment is what makes a difference causal. Without it, a regression shows association only.`},
+ cs:{s:`In Ghana, clinics were randomly chosen to pay health workers per net delivered (P = 1) or not (P = 0). The donor asks: "Did paying staff raise coverage?"`,steps:[`The outcome is got_net; it goes on the left.`,`The treatments (P, plus the other arms) go on the right.`,`They're joined by the "is modelled by" symbol.`]},
+ type:`fill`,q:`Write the regression of got_net on the treatments.`,code:`m <- lm(got_net ___ P + A + S + V, data = gh)\nsummary(m)`,ans:[`~`],hint:`The squiggle key, usually next to 1.`,
+ out:`Coefficients (simplified; the full model\nalso controls for randomisation stratum):\n   Estimate  Std.Error  Pr(>|t|)\nP    -0.061      0.061     0.317\nV    -0.178      0.072     0.013`,ex:`~ reads "is modelled by": outcome on the left, explanatory variables on the right, joined with +.`,
+ learnt:[[`lm(y ~ x1 + x2)`,`linear regression`]],
+ bs:[[`Why does random assignment matter for claiming impact?`,`It makes treated and untreated clinics alike on average in everything except the treatment, so a difference in outcomes can be put down to the treatment, not to differences that were already there.`],[`Without randomisation, what could you do?`,`Compare before and after against a comparison group (difference-in-differences), match similar units (propensity score matching), or control for known differences in a regression, while saying clearly that the result is less certain.`]]},
+{c:5,id:"pval",t:`Interpret the result`,
+ learn:{what:`A p-value asks: if the treatment had no effect, how surprising is this result? Below 0.05 is the usual cut-off for "statistically significant". A large p-value means the data can't rule out zero effect.`,ana:`A smoke alarm: p < 0.05 is loud enough to act on; p = 0.32 is background noise.`,code:`#   estimate  p-value\n# P   -0.061    0.317\n# V   -0.178    0.013`,out:``,key:`"Not significant" doesn't mean "proved zero". It means there's no clear evidence of an effect.`},
+ cs:{s:`The health worker payment (P) estimate is -0.061, with p = 0.317. The donor wants one sentence for the report.`,steps:[`Check p against 0.05.`,`0.317 is far above 0.05, so the result isn't significant.`,`So you can't claim the payment changed coverage, in either direction.`]},
+ type:`choose`,q:`What should your evaluation report say?`,code:``,opts:[[`Paying health workers had no clear effect on coverage`,1],[`Paying health workers cut coverage by 6 points`,0,`The estimate is negative, but p = 0.317 is far above 0.05, so it can't be told apart from zero.`],[`Paying health workers raised coverage`,0,`The estimate is negative and not significant.`],[`The experiment failed`,0,`A clear null result is a finding: it tells donors not to fund these incentives here.`]],
+ out:`> # Finding: incentives were not cost-effective\n> # in this setting (paper, Table 6)`,ex:`This is the paper's key policy message. In M&E, "no significant effect" is a result worth reporting.`,
+ learnt:[[`p < 0.05`,`usual significance cut-off`]],
+ bs:[[`How would you explain this null result to the donor who funded the incentives?`,`The test was fair (randomised) and the incentives didn't measurably improve delivery, so the money is better spent elsewhere, for example on keeping nets in stock. A clear null result saves future funds.`],[`Vouchers had -0.178 with p = 0.013. What does that mean?`,`Voucher clinics had about 18 percentage points lower coverage, and it's significant (p < 0.05), so vouchers clearly did worse in this setting.`]]},
+{c:6,id:"cluster",t:`Clustered standard errors`,
+ learn:{what:`Ordinary standard errors assume every observation is independent. When people are grouped (women in clinics, pupils in schools) they're alike within groups, so ordinary standard errors come out too small. Clustered standard errors correct this.`,ana:`Interviewing 10 women at one clinic tells you less than 10 women at 10 clinics: the first group shares the same nurse and the same stock.`,code:`library(sandwich); library(lmtest)\nm <- lm(got_net ~ P, data = gh)\ncoeftest(m, vcov = vcovCL(m, cluster = gh$clinicid))`,out:`# Same estimate, larger (honest) standard error`,key:`Cluster at the level treatment was assigned. Clinics were randomised here, so the paper clusters by clinic staff group (staff_cluster).`},
+ cs:{s:`A junior analyst reports a significant health worker payment effect using ordinary standard errors. Amani asks: "Did you account for clinics?"`,steps:[`Women at the same clinic share staff and stock.`,`So their outcomes aren't independent.`,`Ignoring that makes results look more precise than they really are.`]},
+ type:`choose`,q:`What happens if you ignore clustering?`,code:``,opts:[[`Standard errors are too small, so effects look more certain than they are`,1],[`The estimated effect gets bigger`,0,`Clustering doesn't change the estimate itself, only its uncertainty.`],[`Nothing, as long as the sample is large`,0,`Thousands of women in a few clinics is still a few clinics; clustering matters most then.`],[`Standard errors become too large`,0,`It's the reverse: ignoring clustering understates uncertainty.`]],
+ out:`> # Illustrative: ordinary SE gives p = 0.04,\n> # clustered by clinic gives p = 0.32`,ex:`Same estimate, wider uncertainty. That's why the paper clusters its standard errors.`,
+ learnt:[[`vcovCL(m, cluster = id)`,`clustered standard errors`]],
+ bs:[[`At what level should you cluster?`,`At the level treatment was assigned, or the highest level where outcomes are correlated: here, the clinic. If villages were randomised, cluster by village.`],[`What if you only have 6 clusters?`,`Clustered errors are unreliable with very few clusters. Use a small-cluster method such as the wild cluster bootstrap, and be cautious with your claims.`]]},
+{c:6,id:"confound",t:`Confounding and controls`,
+ learn:{what:`A confounder affects both the "treatment" and the outcome, creating a false link between them. In observational data you add known confounders to the regression as controls. Randomisation removes confounding by design.`,ana:`Ice cream sales and drownings rise together, not because of each other, but because both rise in hot weather.`,code:`lm(got_net ~ incentive + distance_km, data = clinics_obs)`,out:`# The incentive estimate is now net of distance`,key:`Controls only fix confounders you measured. That's why randomised experiments are the strongest evidence of impact.`},
+ cs:{s:`In another district with no experiment, clinics near town chose to adopt staff incentives. They also have higher coverage. A manager says: "Incentives work!"`,steps:[`Ask what else differs between incentive and non-incentive clinics.`,`Distance to town affects both adopting incentives and coverage.`,`So distance is a confounder: account for it before claiming impact.`]},
+ type:`choose`,q:`What's the best response?`,code:``,opts:[[`Distance may be a confounder: control for it, and be careful about calling it impact`,1],[`Agree: incentive clinics clearly do better`,0,`A raw difference can come from anything that differs between the groups, such as distance.`],[`Drop the clinics far from town`,0,`That throws data away and doesn't deal with other confounders.`],[`Add more clinics to the sample`,0,`More data reduces noise, but not bias from confounding.`]],
+ out:`> # Illustrative: without control, incentive +0.15\n> #               with distance,   incentive +0.03`,ex:`Most of the apparent effect was distance. In the Ghana experiment, randomisation made this problem go away.`,
+ learnt:[[`lm(y ~ treat + control)`,`adjust for a confounder`]],
+ bs:[[`Name two possible confounders when comparing coverage in government and mission clinics.`,`Location (urban or rural), clinic size and staffing, the wealth of the catchment area, or how long the programme had run there.`],[`Why can't controls fully replace randomisation?`,`You can only control for what you measured. Unmeasured differences, such as staff motivation, can still bias the result.`]]},
+{c:6,id:"did",t:`Difference-in-differences`,
+ learn:{what:`Difference-in-differences (DiD) compares the change over time in a treated group with the change in a comparison group: DiD = (treated after - treated before) - (comparison after - comparison before). It removes trends that affect both groups.`,ana:`If everyone's coverage rose 8 points because of a national campaign, only the extra rise in the programme area belongs to the programme.`,code:`# As a regression:\nlm(coverage ~ treated * post, data = panel)\n# the treated:post coefficient is the DiD estimate`,out:``,key:`DiD assumes parallel trends: without the programme, both groups would have changed by the same amount. Check the trends before the start.`},
+ cs:{s:`A county ran a community outreach pilot. Coverage in pilot areas rose from 0.60 to 0.80; in comparison areas it rose from 0.62 to 0.70 (illustrative figures).`,steps:[`Pilot change: 0.80 - 0.60 = 0.20.`,`Comparison change: 0.70 - 0.62 = 0.08.`,`DiD = pilot change minus comparison change.`]},
+ type:`choose`,q:`What's the difference-in-differences estimate?`,code:``,opts:[[`0.12 (12 percentage points)`,1],[`0.20`,0,`That's the pilot areas' change alone; part of it happened everywhere.`],[`0.10`,0,`That's the gap after the pilot (0.80 - 0.70), ignoring where each group started.`],[`0.08`,0,`That's the comparison areas' change: the background trend.`]],
+ out:`> (0.80 - 0.60) - (0.70 - 0.62)\n[1] 0.12`,ex:`The pilot added about 12 points on top of an 8-point background trend.`,
+ learnt:[[`y ~ treated * post`,`DiD as a regression`]],
+ bs:[[`How can you check the parallel trends assumption?`,`Plot both groups over several periods before the programme. If their lines move in parallel before the start, the assumption is more believable.`],[`Why not just compare pilot areas before and after?`,`Before-and-after mixes the programme with everything else that changed over time, like a national campaign. The comparison group removes that.`]]},
+{c:6,id:"interact",t:`Does the effect differ by group?`,
+ learn:{what:`An interaction tests whether an effect differs between groups. In lm(y ~ P * teen), the P:teen coefficient shows how much the effect of P changes for teenagers.`,ana:`A fertiliser might help maize more on dry land than on wet land: its effect depends on the soil.`,code:`lm(got_net ~ P * teen, data = gh)\n# expands to: P + teen + P:teen`,out:``,key:`Be careful with subgroups: test many and some will look significant by chance. Decide which subgroups matter before you analyse.`},
+ cs:{s:`The Ministry asks: "Did the health worker payment work differently for teenage mothers?"`,steps:[`You need the effect of P separately for teens and for others.`,`An interaction term does exactly that.`,`In an R formula, P * teen includes both variables and their interaction.`]},
+ type:`fill`,q:`Add the interaction between P and teen.`,code:`m <- lm(got_net ~ P ___ teen, data = gh)`,ans:[`*`],hint:`The multiplication sign.`,
+ out:`> # Read the P:teenTRUE row:\n> # it's the extra effect of P for teenagers`,ex:`P * teen fits P, teen and P:teen. If P:teen is significant, the payment worked differently for teenage mothers.`,
+ learnt:[[`y ~ a * b`,`interaction: effect differs by group`]],
+ bs:[[`Why decide your subgroups before looking at the results?`,`If you test 20 subgroups, about one will look significant at p < 0.05 by chance alone. Deciding in advance avoids fishing for results.`],[`Which subgroups would matter for this programme?`,`Teenage mothers, first pregnancies, distance to the clinic, household wealth, or government versus mission clinics, as long as there's a reason to expect a difference.`]]},
+{c:6,id:"myfunc",t:`Write your own function`,
+ learn:{what:`When you repeat the same code, wrap it in a function: name <- function(inputs) { steps }. One call then does the whole job, the same way every time.`,ana:`Writing your tea recipe on a card so anyone can make it identically: make_tea(cups = 3).`,code:`pct <- function(x) {\n  round(mean(x, na.rm = TRUE) * 100, 1)\n}\npct(df$got_net)`,out:`[1] 75`,key:`If you copy and paste code more than twice, make it a function. Fewer copies means fewer places for mistakes.`},
+ cs:{s:`You're calculating coverage by country, by clinic and by age group, copying the same pipeline three times. Amani suggests a function.`,steps:[`Put the repeated pipeline inside a function.`,`Give it inputs: the data and the grouping variable.`,`Define it with the function keyword.`]},
+ type:`fill`,q:`Create the function.`,code:`coverage_by <- ___(data, group) {\n  data %>%\n    group_by({{ group }}) %>%\n    summarise(coverage = mean(got_net, na.rm = TRUE))\n}\ncoverage_by(df, country)`,ans:[`function`],hint:`The keyword is literally the word for it.`,
+ out:`> coverage_by(df, country)\n  country coverage\n1   Ghana    0.667\n2   Kenya    1    \n3  Uganda    0.5  `,ex:`{{ group }} lets you pass in a column name, so coverage_by(df, clinic) works too.`,
+ learnt:[[`f <- function(x) { ... }`,`write a function`],[`{{ var }}`,`pass a column into dplyr`]],
+ bs:[[`How would you use coverage_by() for clinics?`,`coverage_by(df, clinic). Same code, different grouping, no copy and paste.`],[`What else in an M&E workflow is worth turning into a function?`,`Indicator calculations with confidence intervals, a standard chart style, cleaning steps applied to every survey round, and exporting tables in a fixed format.`]]},
+{c:6,id:"across",t:`Many columns at once`,
+ learn:{what:`across() applies the same function to several columns inside summarise() or mutate(), so you don't write one line per indicator.`,ana:`Stamping a whole pile of forms at once instead of one by one.`,code:`df %>% summarise(across(c(age, got_net), ~ mean(.x, na.rm = TRUE)))`,out:`       age got_net\n1 26.71429    0.75`,key:`Combine across() with group_by() to build a full indicator table, every indicator for every group, in one step.`},
+ cs:{s:`The results table needs several indicators by country: coverage, the teen share and mean age. Writing each one separately is slow and error-prone.`,steps:[`The same function (mean) goes on several columns.`,`Wrap the columns in one helper.`,`That helper is across().`]},
+ type:`fill`,q:`Apply mean to all three columns.`,code:`df %>% group_by(country) %>%\n  summarise(___(c(got_net, teen, age),\n                ~ mean(.x, na.rm = TRUE)))`,ans:[`across`],hint:`Its name means "over all of these".`,
+ out:`  country got_net  teen  age\n1   Ghana   0.667 0     31  \n2   Kenya   1     0.333 24.7\n3  Uganda   0.5   0     25.5`,ex:`One line, three indicators, three countries. ~ mean(.x, na.rm = TRUE) means "apply mean to each column".`,
+ learnt:[[`across(cols, fn)`,`same function, many columns`]],
+ bs:[[`How would you round every numeric column at the end?`,`mutate(across(where(is.numeric), ~ round(.x, 2))). where() picks columns by their type.`],[`Why is across() safer than one line per indicator?`,`Every indicator gets exactly the same treatment, such as na.rm = TRUE, so you can't forget it on one line.`]]},
+{c:7,id:"validate",t:`Build in quality checks`,
+ learn:{what:`stopifnot() checks that a condition is TRUE and stops the script with an error if it isn't. Put checks after loading and cleaning so bad data can't slip silently into your results.`,ana:`A smoke alarm in your script: silent when all is well, loud the moment something is wrong.`,code:`stopifnot(nrow(r4_main) == 2805)\nstopifnot(all(df$got_net %in% c(0, 1)))`,out:`> # No output: both checks passed`,key:`Good checks: expected row counts, unique IDs, values within the allowed range, and no missing values in key variables.`},
+ cs:{s:`Next quarter a new data file arrives. Amani worries that a coding change, such as 2 meaning "no" instead of 0, could slip through and corrupt the indicators.`,steps:[`Write down what must always be true: got_net is only 0 or 1.`,`Express it as a TRUE/FALSE test.`,`Wrap it in the function that stops the script if the test fails.`]},
+ type:`fill`,q:`Stop the script if got_net has any value other than 0 or 1.`,code:`___(all(df$got_net %in% c(0, 1)))`,ans:[`stopifnot`],hint:`Stop if not.`,
+ out:`> stopifnot(all(df$got_net %in% c(0, 1)))\n> # Passed. With a 2 in the data you'd see:\nError: all(df$got_net %in% c(0, 1)) is not TRUE`,ex:`%in% checks each value against the allowed list, and all() requires every value to pass.`,
+ learnt:[[`stopifnot(cond)`,`stop if a check fails`],[`x %in% c(0, 1)`,`is x in the allowed list?`]],
+ bs:[[`Write a check that clinic IDs are unique in the clinics table.`,`stopifnot(!any(duplicated(clinics$clinic))). Or: stopifnot(nrow(clinics) == n_distinct(clinics$clinic)).`],[`Why is a failing script better than a wrong report?`,`A failed check gets noticed and fixed in minutes. A wrong number in a donor report can mislead decisions and damage trust for a long time.`]]},
+{c:7,id:"export",t:`Send it to Power BI`,
+ learn:{what:`write_xlsx() saves data frames to Excel; a named list gives one sheet per table. Then Power BI or Excel take over for dashboards.`,ana:`Packing your results into a labelled box for the next person in the chain.`,code:`write_xlsx(list(Coverage = cov, Leakage = leak),\n           "results.xlsx")`,out:`# results.xlsx saved with 2 sheets`,key:`Keep calculations in R and presentation in Power BI, so every number traces back to the script.`},
+ cs:{s:`The Ministry's dashboard team uses Power BI and needs your coverage table as an Excel file.`,steps:[`Load writexl.`,`Use its function to write an .xlsx file.`,`The name is write_ plus the file type.`]},
+ type:`fill`,q:`Which function writes an Excel file?`,code:`library(writexl)\n___(results, "results.xlsx")`,ans:[`write_xlsx`,`writexl::write_xlsx`],hint:`write_ plus the file type.`,
+ out:`> write_xlsx(results, "results.xlsx")\n> # Saved in your working folder`,ex:`In Power BI: Get Data, then Excel workbook, then pick the sheets.`,
+ learnt:[[`write_xlsx(df, "f.xlsx")`,`export to Excel`]],
+ bs:[[`Why calculate in R and only visualise in Power BI?`,`R keeps a reproducible record of every calculation; Power BI is great for interactive display. Splitting the roles keeps figures auditable and dashboards simple.`],[`Which sheets would you give the dashboard team?`,`Indicators by country with confidence intervals, a clinic-level table for drill-down, and the experiment results. One tidy table per sheet, one row per unit.`]]},
+{c:7,id:"quarto",t:`Automated reports`,
+ learn:{what:`Quarto (.qmd) and R Markdown (.Rmd) files mix text and R code. When you render the file, the code runs and its tables and charts drop into a Word, PDF or HTML report automatically.`,ana:`A report that writes its own numbers: update the data, press Render, and every figure updates.`,code:`---\ntitle: "Quarterly coverage report"\nformat: docx\n---\n\n## Coverage by country\n\n\`\`\`{r}\nknitr::kable(results)\n\`\`\``,out:`# Render: report.docx with the table built in`,key:`Inline code such as \`r round(kenya_cov * 100)\`% puts live numbers into sentences, so text and tables can never disagree.`},
+ cs:{s:`Amani produces the same report every quarter, copying numbers from R into Word by hand. Last quarter a typo put 39% instead of 93% in the summary.`,steps:[`The problem is copying numbers by hand.`,`A document that runs the code itself removes the copying.`,`That's a Quarto (or R Markdown) file.`]},
+ type:`choose`,q:`Which file type mixes text and R code into a rendered report?`,code:``,opts:[[`report.qmd (Quarto)`,1],[`analysis.R`,0,`An R script runs code, but doesn't produce a formatted report with text.`],[`results.xlsx`,0,`Excel holds tables, but they don't update from your R code.`],[`data.csv`,0,`A CSV is plain data, with no text or code.`]],
+ out:`> quarto::quarto_render("report.qmd")\nOutput created: report.docx`,ex:`In RStudio: File > New File > Quarto Document, then click Render.`,
+ learnt:[[`.qmd / .Rmd`,`reports that run their own code`]],
+ bs:[[`Which parts of a quarterly report would you automate first?`,`The indicator tables, the main charts, and the key numbers in summary sentences: they change every quarter and are where copying errors happen.`],[`What still needs a person in an automated report?`,`Interpretation: explaining why results changed, judging data quality and writing recommendations. Automation handles the numbers, not the judgement.`]]},
+{c:7,id:"renv",t:`Reproducible projects`,
+ learn:{what:`Package updates can change results or break code. renv records the exact package versions your project uses, so it runs the same next year or on a colleague's computer. Install it once with install.packages("renv").`,ana:`Writing down the exact brand and size of every ingredient, not just "flour" and "sugar".`,code:`renv::init()      # once: start tracking packages\nrenv::snapshot()  # save the versions you use now\nrenv::restore()   # elsewhere: install those versions`,out:``,key:`A reproducible project is the raw data, the scripts, and a record of package versions. With all three, anyone can rerun your analysis.`},
+ cs:{s:`A year from now the donor asks you to rerun the evaluation. Several packages have updated since, and the script throws errors.`,steps:[`The code is fine; the packages changed underneath it.`,`You need a record of the exact versions you used.`,`renv saves that record inside the project.`]},
+ type:`choose`,q:`Which command saves the exact package versions for your project?`,code:``,opts:[[`renv::snapshot()`,1],[`install.packages("dplyr")`,0,`That installs the latest version, not the one you used.`],[`library(dplyr)`,0,`That loads a package; it doesn't record its version.`],[`save.image()`,0,`That saves your objects, not package versions, and stale objects can hide errors.`]],
+ out:`> renv::snapshot()\n- Lockfile written to "renv.lock".`,ex:`renv.lock now lists every package and version; renv::restore() rebuilds them anywhere.`,
+ learnt:[[`renv::snapshot()`,`record package versions`],[`sessionInfo()`,`list the versions in use`]],
+ bs:[[`What would you hand over so someone else can reproduce your analysis?`,`The raw data (or how to get it), the scripts in order, the renv.lock file and a README explaining the steps, like the Data Analysis folder you've built.`],[`Why not have RStudio save your workspace (.RData) instead?`,`A saved workspace hides how objects were made, and stale objects can give wrong results. Rerunning scripts from the raw data is the reliable record.`]]},
+{c:7,id:"finding",t:`Write the key finding`,
+ learn:{what:`The last step turns numbers into a clear message: the finding, the evidence and what to do about it. Lead with the "so what".`,ana:`A newspaper headline: the reader gets the point even if they read nothing else.`,code:``,out:``,key:`A strong finding is specific (numbers), comparative (against the target or other groups) and actionable.`},
+ cs:{s:`The donor brief needs one headline finding about coverage.`,steps:[`Include the actual numbers.`,`Compare them with the 80% target.`,`Point to what needs follow-up.`]},
+ type:`choose`,q:`Which is the strongest headline finding?`,code:``,opts:[[`Kenya reached 90% of eligible pregnant women, above the 80% target; Ghana (74%) and Uganda (63%) fell short and need follow-up on missed offers and stock-outs`,1],[`Coverage varied across countries`,0,`True but vague: no numbers, no target, no action.`],[`The coefficient on P was -0.061 (p = 0.317)`,0,`Too technical for a headline; translate it into plain language.`],[`The programme was a success`,0,`Not supported: two of three countries missed the target.`]],
+ out:`> # Headline ready for the donor brief`,ex:`Specific, compared with the target, and pointing to action.`,
+ learnt:[[`Finding = number + comparison + action`,`how to write a headline`]],
+ bs:[[`Write one recommendation based on the findings.`,`For example: "Strengthen net stock management in Ugandan and Ghanaian clinics before adding staff incentives, since paying health workers did not raise coverage in Ghana, while stock-outs explained many missed women."`],[`Which limitations should the brief mention?`,`Some women couldn't be traced; mystery-client visits measure the chance of leakage, not its exact volume; and the programmes ran some years ago in specific districts, so results may not carry over to other settings.`]]}
+];
+const TESTS=[
+{th:[
+  [`Which line stores the number 5 in an object called x?`,[[`x == 5`,0,`== compares: it asks "is x equal to 5?" and stores nothing.`],[`x <- 5`,1],[`x(5)`,0,`That calls a function named x.`],[`print(x, 5)`,0,`print() shows a value; it doesn't store one.`]],`<- is the assignment arrow: the value on the right goes into the name on the left.`],
+  [`got <- c(1, 0, 1, 1) and mean(got) gives 0.75. What does that tell you?`,[[`0.75 nets were given out`,0,`The mean of a 0/1 variable isn't a count of nets.`],[`75% of the women got a net`,1],[`Each woman got 0.75 nets`,0,`Each value is 0 or 1: a woman either got a net or didn't.`],[`R made a rounding error`,0,`No error: 3 of 4 women got a net, which is 0.75.`]],`The mean of a 0/1 variable is the share of 1s, so it's a coverage rate.`],
+  [`What type of data is "Kenya"?`,[[`numeric`,0,`Numbers have no quotes.`],[`logical`,0,`Logical values are only TRUE, FALSE or NA.`],[`character`,1],[`a function`,0,`Functions are followed by brackets, like mean().`]],`Text in quotes is character data.`],
+  [`In round(26.714, digits = 1), what is digits?`,[[`An argument of round()`,1],[`A package`,0,`Packages are loaded with library().`],[`A column in df`,0,`It's a setting of round(), not data.`],[`A separate function`,0,`It has no brackets of its own: it sits inside round().`]],`Arguments are the settings you pass to a function inside its brackets.`]
+ ],pr:[
+  {task:`The clinic's target was 120 nets and it gave out 96. Store 120 in target_nets and 96 in given, then calculate the percentage of the target that was reached.`,start:`target_nets <- \ngiven <- \n`,ref:`target_nets <- 120\ngiven <- 96\ngiven / target_nets * 100`,hint:`Percentage reached = given / target_nets * 100. Put that calculation on the last line.`},
+  {task:`Five women were asked if they got a net: yes, no, yes, yes, no. Store the answers as 1s and 0s in a vector called got, then calculate the coverage rate.`,start:`got <- c()\n`,ref:`got <- c(1, 0, 1, 1, 0)\nmean(got)`,hint:`c(1, 0, ...) makes the vector, and mean(got) gives the share of 1s.`}
+ ]},
+{th:[
+  [`How often do you need install.packages("haven") and library(haven)?`,[[`Both, every time you open RStudio`,0,`Installing again each time is slow and isn't needed.`],[`Install once on your computer; library() in every new session`,1],[`library() once; install every session`,0,`It's the other way round.`],[`Neither: R includes haven already`,0,`haven is an add-on package.`]],`install.packages() downloads the package once; library() switches it on for this session.`],
+  [`Which package's read_dta() opens Stata .dta files like the J-PAL survey?`,[[`dplyr`,0,`dplyr transforms data that's already loaded.`],[`haven`,1],[`readxl`,0,`readxl reads Excel files.`],[`ggplot2`,0,`ggplot2 makes charts.`]],`haven reads files from Stata (.dta), SPSS and SAS.`],
+  [`The codebook says the R4 survey has 3,271 women, but nrow() shows 3,100. What should you do first?`,[[`Carry on: close enough`,0,`171 missing women could change every indicator.`],[`Find out why the counts differ before analysing`,1],[`Delete some rows from the codebook`,0,`The codebook is the reference: never change it to fit your data.`],[`Use mean() to fix it`,0,`mean() can't add missing rows.`]],`Always check the number of rows against the documentation before you trust a file.`],
+  [`What does str(df) or glimpse(df) show you?`,[[`A chart of the data`,0,`Charts come from ggplot2.`],[`Each column's name, type and first few values`,1],[`Only the number of rows`,0,`That's nrow().`],[`The saved file's location`,0,`That's what getwd() and the Files pane tell you.`]],`str() and glimpse() are a quick X-ray of what you've loaded.`]
+ ],pr:[
+  {task:`How many rows and columns does df have? Use one function that returns both numbers.`,start:``,ref:`dim(df)`,hint:`dim() gives rows, then columns.`},
+  {task:`Show only the first 3 rows of df.`,start:``,ref:`head(df, 3)`,hint:`head() takes the data and n, the number of rows.`}
+ ]},
+{th:[
+  [`What does mean(c(24, NA, 30)) return?`,[[`27`,0,`R won't guess: one value is unknown.`],[`NA`,1],[`18`,0,`R doesn't treat NA as 0.`],[`An error`,0,`It runs, but the answer is NA.`]],`Any calculation that includes NA returns NA unless you add na.rm = TRUE.`],
+  [`You run filter(df, age > 25). What happens to woman 5, whose age is NA?`,[[`She's kept`,0,`filter() keeps only rows where the condition is TRUE.`],[`She's dropped, because NA > 25 is NA, not TRUE`,1],[`R stops with an error`,0,`No error: the row is quietly dropped.`],[`Her age becomes 0`,0,`filter() never changes values.`]],`filter() keeps only rows where the condition is TRUE. Missing values are quietly dropped, so check how many you lose.`],
+  [`What does mutate() do?`,[[`Removes rows`,0,`That's filter().`],[`Adds or changes a column and keeps every row`,1],[`Sorts the data`,0,`That's arrange().`],[`Saves the data to a file`,0,`That's write_xlsx() or write_csv().`]],`mutate() creates new variables row by row.`],
+  [`Which line counts the missing ages?`,[[`sum(is.na(df$age))`,1],[`is.na(sum(df$age))`,0,`This only checks whether the total is NA.`],[`mean(df$age == NA)`,0,`Anything compared with NA is NA, so this returns NA.`],[`nrow(df$age)`,0,`nrow() works on tables, not single columns.`]],`is.na() gives TRUE for each missing value and sum() counts the TRUEs.`]
+ ],pr:[
+  {task:`What is the average age of the women whose age was recorded?`,start:`mean(df$age)`,ref:`mean(df$age, na.rm = TRUE)`,hint:`Add na.rm = TRUE inside mean().`},
+  {task:`Keep only the women in Kenya or Ghana who are aged 25 or over.`,start:`df %>%\n  filter()`,ref:`df %>% filter(country %in% c("Kenya", "Ghana"), age >= 25)`,hint:`Put two conditions in filter(), separated by a comma: country %in% c("Kenya", "Ghana") and age >= 25.`}
+ ]},
+{th:[
+  [`case_when(age < 20 ~ "teen", age < 30 ~ "20s", TRUE ~ "30+"). Which group is a 19-year-old in?`,[[`"teen"`,1],[`"20s"`,0,`19 also satisfies age < 30, but case_when() uses the first rule that's TRUE.`],[`Both groups`,0,`Each row gets exactly one value.`],[`"30+"`,0,`TRUE ~ is the fallback for rows no earlier rule matched.`]],`case_when() checks rules from top to bottom and uses the first one that's TRUE.`],
+  [`Why turn age_group into a factor with levels = c("Under 20", "20-29", "30+")?`,[[`To make it numeric`,0,`It stays a category.`],[`To control the order of groups in tables and charts`,1],[`To remove missing values`,0,`Factors keep NAs.`],[`To save memory`,0,`That isn't the reason here.`]],`Without levels, R sorts groups alphabetically, which can scramble age groups.`],
+  [`left_join(women, clinics, by = "clinic") keeps which rows?`,[[`Only clinics that have women`,0,`That's closer to an inner join.`],[`Every row of women, with the clinic details added where they match`,1],[`Every row of clinics`,0,`That would be right_join().`],[`Only rows with no missing values`,0,`Unmatched rows get NA but are kept.`]],`left_join() keeps everything in the left table and brings matching columns across.`],
+  [`Your data has columns visit1 and visit2. What does pivot_longer() do?`,[[`Adds a visit3 column`,0,`It doesn't invent data.`],[`Stacks them into a visit column and a value column, one row per woman per visit`,1],[`Deletes the visit columns`,0,`The values are kept, just reshaped.`],[`Sorts the visits`,0,`That's arrange().`]],`pivot_longer() turns wide data into long data, which is what ggplot2 and group_by() work best with.`]
+ ],pr:[
+  {task:`Add age_group: "Under 25" for women under 25 and "25+" for women aged 25 or over. Leave missing ages as NA. Then count how many women are in each group.`,start:`df %>%\n  mutate(age_group = case_when(\n    \n  )) %>%\n  count(age_group)`,ref:`df %>% mutate(age_group = case_when(age < 25 ~ "Under 25", age >= 25 ~ "25+")) %>% count(age_group)`,hint:`Use two rules: age < 25 ~ "Under 25" and age >= 25 ~ "25+". Don't add TRUE ~, or the NA would be put in a group.`},
+  {setup:`clinics <- data.frame(clinic = c("K01","K02","G01","G02","U01"),\n                      type = c("public","private","public","public","private"))`,task:`The clinics table (already loaded) says whether each clinic is public or private. Join it onto df and count the women by clinic type.`,start:`df %>%\n  left_join(clinics, by = ) %>%\n  count()`,ref:`df %>% left_join(clinics, by = "clinic") %>% count(type)`,hint:`Join by "clinic", then count(type).`}
+ ]},
+{th:[
+  [`What does df %>% group_by(country) %>% summarise(coverage = mean(got_net)) return?`,[[`One row per woman`,0,`summarise() collapses each group to one row.`],[`One row per country, with its coverage`,1],[`One number for all countries`,0,`That's what you'd get without group_by().`],[`A chart`,0,`No chart: this is a table.`]],`group_by() + summarise() turns individual rows into one summary row per group.`],
+  [`Coverage is 0.74 with a 95% confidence interval of 0.71 to 0.77. What does the interval mean?`,[[`74% of clinics met the target`,0,`It's about women's coverage, not clinics.`],[`The true coverage is plausibly between 71% and 77%`,1],[`Coverage changed from 71% to 77%`,0,`It isn't a change over time.`],[`There's a 95% chance the data is correct`,0,`It's about sampling uncertainty, not data quality.`]],`A CI gives the range of values the true rate plausibly lies in, given the sample size.`],
+  [`Clinic A surveyed 30 women and clinic B 300. Whose confidence interval is wider?`,[[`Clinic A`,1],[`Clinic B`,0,`More data gives a narrower interval.`],[`Both the same`,0,`Width depends on the sample size.`],[`You can't tell`,0,`With similar rates, the smaller sample has the wider CI.`]],`Smaller samples give less certainty, so their intervals are wider.`],
+  [`The target is 80%. Kenya reached 0.90 and Uganda 0.63. How would you report it?`,[[`All countries met the target`,0,`Uganda is below 80%.`],[`Kenya exceeded the 80% target; Uganda fell 17 points short`,1],[`Uganda did better`,0,`0.63 is lower than 0.90.`],[`The target can't be checked`,0,`Compare each coverage with 0.80.`]],`Indicators mean something when compared with a target or benchmark.`]
+ ],pr:[
+  {task:`Make a table of net coverage by country. Name the result column coverage.`,start:`df %>%\n  group_by() %>%\n  summarise()`,ref:`df %>% group_by(country) %>% summarise(coverage = mean(got_net))`,hint:`group_by(country), then summarise(coverage = mean(got_net)).`},
+  {task:`Extend the coverage table with a column met_target that is TRUE when coverage is at least 80%.`,start:`df %>%\n  group_by(country) %>%\n  summarise(coverage = mean(got_net)) %>%\n  mutate()`,ref:`df %>% group_by(country) %>% summarise(coverage = mean(got_net)) %>% mutate(met_target = coverage >= 0.8)`,hint:`mutate(met_target = coverage >= 0.8)`}
+ ]},
+{th:[
+  [`Which ggplot2 layer draws a bar for each country's coverage?`,[[`geom_col()`,1],[`geom_point()`,0,`That draws dots.`],[`geom_line()`,0,`Lines suit trends over time.`],[`labs()`,0,`labs() only adds titles and labels.`]],`geom_col() draws bars whose heights come from your data.`],
+  [`In the Ghana model, the coefficient on P (paying health workers) is -0.061. What does it mean?`,[[`Coverage in P clinics was 6.1 percentage points lower than in control clinics, on average`,1],[`61% of clinics got payments`,0,`It's an estimated effect, not a share of clinics.`],[`Payments caused 6 women to lose nets`,0,`Coefficients on a 0/1 outcome are differences in proportions.`],[`P has no effect`,0,`The estimate isn't zero; whether it's distinguishable from zero depends on the p-value.`]],`For a 0/1 outcome, a coefficient is a difference in the share of 1s.`],
+  [`The p-value for P is 0.317. What can you conclude?`,[[`P definitely has no effect`,0,`A large p-value doesn't prove there's no effect.`],[`The difference could easily be due to chance, so there's no clear evidence of an effect`,1],[`There's a 31.7% effect`,0,`A p-value isn't an effect size.`],[`The result is significant`,0,`Usually you need p below 0.05.`]],`p > 0.05: you can't rule out chance. Report the estimate and say the evidence is weak.`],
+  [`Why did the Ghana study assign clinics to treatments at random?`,[[`To save money`,0,`Random assignment isn't about cost.`],[`So the groups are alike on average, and differences in outcomes can be put down to the treatment`,1],[`To make the sample bigger`,0,`It doesn't change the sample size.`],[`Because the clinics asked for it`,0,`Randomisation is a research design choice.`]],`Randomisation balances confounders, which is what makes a causal comparison fair.`]
+ ],pr:[
+  {task:`Estimate the coverage gap: Kenya's coverage minus Uganda's coverage.`,start:`mean(df$got_net[df$country == "Kenya"]) - `,ref:`mean(df$got_net[df$country == "Kenya"]) - mean(df$got_net[df$country == "Uganda"])`,hint:`Repeat the Kenya part for Uganda after the minus sign.`},
+  {setup:`trial <- data.frame(P = c(0,0,0,0,1,1,1,1),\n                    got_net = c(1,1,0,1,1,0,0,1))`,task:`The trial table (already loaded) has 8 women: P = 1 if their clinic paid health workers. Fit a regression of got_net on P and show the coefficients.`,start:`lm()`,ref:`coef(lm(got_net ~ P, data = trial))`,hint:`lm(got_net ~ P, data = trial). Wrap it in coef(), or just run it to see the coefficients.`}
+ ]},
+{th:[
+  [`Why cluster standard errors by clinic?`,[[`To make results look significant`,0,`Clustering usually makes standard errors bigger, not smaller.`],[`Women at the same clinic are alike, so treating them as independent would make standard errors too small`,1],[`Because clinics have different names`,0,`Names don't matter.`],[`To remove outliers`,0,`Clustering doesn't remove data.`]],`When treatment is given by clinic, cluster by clinic: it's honest about how much information you really have.`],
+  [`What makes a variable a confounder?`,[[`It's related to both the treatment and the outcome`,1],[`It has missing values`,0,`Missing data is a separate problem.`],[`It's the outcome itself`,0,`A confounder is a third variable.`],[`It's text, not a number`,0,`The data type doesn't matter.`]],`Confounders create a misleading link; control for them or randomise.`],
+  [`What's the key assumption of difference-in-differences?`,[[`Both groups start at the same level`,0,`DiD allows the starting levels to differ.`],[`Without the programme, both groups would have changed by the same amount (parallel trends)`,1],[`The sample is large`,0,`That helps precision, but it isn't the key assumption.`],[`The outcome is 0/1`,0,`DiD works for any outcome.`]],`Parallel trends: the comparison group shows what would have happened without the programme.`],
+  [`In lm(got_net ~ P * teen), what does the P:teen coefficient measure?`,[[`The effect of P for everyone`,0,`That's the P coefficient, for the non-teen group.`],[`How much the effect of P differs for teens`,1],[`The number of teens`,0,`Coefficients aren't counts.`],[`The teen coverage rate`,0,`That's the intercept plus the teen coefficient.`]],`An interaction measures how an effect changes between groups.`]
+ ],pr:[
+  {setup:`d <- data.frame(group  = c("T", "T", "C", "C"),\n                period = c("before", "after", "before", "after"),\n                coverage = c(0.60, 0.78, 0.62, 0.68))`,task:`The table d (already loaded) shows coverage before and after a programme, for treated clinics (T) and comparison clinics (C). Calculate the difference-in-differences.`,start:`(d$coverage[2] - d$coverage[1]) - `,ref:`(d$coverage[2] - d$coverage[1]) - (d$coverage[4] - d$coverage[3])`,hint:`DiD = (T after − T before) − (C after − C before). The C rows are rows 3 (before) and 4 (after).`},
+  {task:`Is coverage different for younger women in each country? Drop missing ages, make young = age < 25, then summarise coverage by country and young. Name the result column coverage.`,start:`df %>%\n  filter() %>%\n  mutate(young = ) %>%\n  group_by(country, young) %>%\n  summarise()`,ref:`df %>% filter(!is.na(age)) %>% mutate(young = age < 25) %>% group_by(country, young) %>% summarise(coverage = mean(got_net), .groups = "drop")`,hint:`filter(!is.na(age)), mutate(young = age < 25), then summarise(coverage = mean(got_net)).`}
+ ]},
+{th:[
+  [`Why put stopifnot(all(df$got_net %in% c(0, 1))) in a script?`,[[`It recodes bad values`,0,`stopifnot() doesn't change any data.`],[`It stops the script if the data breaks the rule, so bad data can't reach the report`,1],[`It speeds up the script`,0,`It's a quality check, not an optimisation.`],[`It counts the rows`,0,`That's nrow().`]],`Built-in checks make problems loud instead of silent.`],
+  [`What's the best thing to hand to Power BI?`,[[`A screenshot of the RStudio console`,0,`Power BI needs data, not pictures.`],[`A tidy table (one row per unit, one column per variable) saved as .xlsx or .csv`,1],[`The .R script`,0,`Power BI can't run your script for you.`],[`A Word report`,0,`Reports are for people; dashboards need tables.`]],`A tidy export means Power BI can filter and chart it without manual fixes.`],
+  [`What's the main benefit of a Quarto report over copying numbers into Word?`,[[`It looks nicer`,0,`It might, but that isn't the main benefit.`],[`Numbers and tables update automatically when the data changes, with no copy-paste errors`,1],[`It doesn't need R`,0,`Quarto runs your R code.`],[`It's shorter`,0,`Length is up to you.`]],`Automated reports make every figure traceable to code.`],
+  [`What does renv.lock record?`,[[`Your passwords`,0,`It contains no secrets.`],[`The exact package versions the project used`,1],[`The data`,0,`Data stays in your data folder.`],[`Your RStudio theme`,0,`That's an RStudio setting.`]],`renv.lock lets anyone rebuild the same package versions with renv::restore().`]
+ ],pr:[
+  {task:`Quality check: confirm with stopifnot() that every got_net value is 0 or 1, then show the number of missing values in every column.`,start:`stopifnot()\n`,ref:`stopifnot(all(df$got_net %in% c(0, 1)))\ncolSums(is.na(df))`,hint:`stopifnot(all(df$got_net %in% c(0, 1))), then colSums(is.na(df)) on the last line.`},
+  {task:`Build an export-ready table: for each country, n (the number of women) and coverage rounded to 3 decimal places.`,start:`df %>%\n  group_by(country) %>%\n  summarise()`,ref:`df %>% group_by(country) %>% summarise(n = n(), coverage = round(mean(got_net), 3))`,hint:`summarise(n = n(), coverage = round(mean(got_net), 3))`}
+ ]}
+];
+const N=L.length,KEY="rfm-v2",PH=["Learn","Case","Try","Think"],VER=3;
+const OLD=["rstudio","assign","vector","func","pkg","read","dim","head","na","narm","filter","mutate","pipeline","target","ci","chart","lm","pval","export","finding"];
+const IDX={};L.forEach((l,i)=>IDX[l.id]=i);
+function migrate(s){
+  if(s.ver!==VER){
+    const m=i=>IDX[OLD[i]];
+    s.done=(s.done||[]).map(m).filter(x=>x!=null);
+    s.learned=(s.learned||[]).map(m).filter(x=>x!=null);
+    const t={};Object.keys(s.think||{}).forEach(k=>{const [a,b]=k.split("-");const n=m(+a);if(n!=null)t[n+"-"+b]=s.think[k]});s.think=t;
+    if((+s.lv||0)>=OLD.length){s.lv=L.findIndex((_,i)=>!s.done.includes(i));if(s.lv<0)s.lv=N;s.ph=0;s.max=0}else s.lv=m(+s.lv||0)??0;
+    s.ver=VER;
+  }
+  s.done=s.done.filter(i=>i>=0&&i<N);
+  s.badges=CH.map((_,ci)=>ci).filter(ci=>L.every((l,i)=>l.c!==ci||s.done.includes(i)));
+  return s;
+}
+const esc=v=>String(v).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]));
+const $=id=>document.getElementById(id);
+const fresh=()=>({ver:3,lv:0,xp:0,streak:0,done:[],learned:[],think:{},badges:[],tests:{},intro:true,ph:0,max:0});
+let st=fresh();
+let cur={tries:0,hint:false,picked:[],step:0,reveal:{},solved:false};
+let view=null;
+const save=()=>{st.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const when=t=>t?new Date(t).toLocaleString([], {weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):"not yet";
+const status=i=>st.done.includes(i)?"Done":i===st.lv&&!st.intro?"In progress: "+PH[st.ph]:"Not started";
+function welcome(c){
+  const l=L[Math.min(st.lv,N-1)],pct=Math.round(st.done.length/N*100);
+  c.innerHTML=`<p class="chap">Welcome back</p><h2>Ready to pick up where you stopped?</h2>
+  ${say("Amani",st.lv>=N?`<p>Karibu tena! You finished the whole mission. Replay any stop from the route above, or review your progress.</p>`:`<p>Karibu tena! Last time (${esc(when(st.last))}) you were on <b>Stop ${st.lv+1}: ${esc(l.t)}</b>, in the ${esc(PH[st.ph])} phase.</p><p>Shall we continue?</p>`)}
+  <div class="pgrid"><div class="tile"><b>${pct}%</b><span>Mission done</span></div><div class="tile"><b>${st.done.length}/${N}</b><span>Stops done</span></div><div class="tile"><b>${st.xp}</b><span>XP · ${esc(RANKS[rankOf(st.xp)][1])}</span></div><div class="tile"><b>${st.badges.length}/${CH.length}</b><span>Badges</span></div></div>
+  <div class="acts">${st.lv<N?`<button class="btn go" id="cont" type="button">Continue at stop ${st.lv+1}</button>`:""}<button class="btn" id="seeProg" type="button">See my progress</button></div>`;
+  const k=$("cont");if(k)k.onclick=()=>{view=null;render()};
+  $("seeProg").onclick=()=>{view="progress";render()};
+}
+function progress(c){
+  const pct=Math.round(st.done.length/N*100),refl=Object.keys(st.think).length;
+  let code="";try{code=btoa(JSON.stringify(st))}catch(e){}
+  c.innerHTML=`<p class="chap">My progress</p><h2>${pct}% of the mission complete</h2>
+  <div class="pgrid"><div class="tile"><b>${st.done.length}/${N}</b><span>Stops done</span></div><div class="tile"><b>${st.xp}</b><span>XP</span></div><div class="tile"><b>${esc(RANKS[rankOf(st.xp)][1])}</b><span>Rank</span></div><div class="tile"><b>${st.badges.length}/${CH.length}</b><span>Badges</span></div><div class="tile"><b>${refl}/${N*2}</b><span>Brainstorms</span></div><div class="tile"><b>${Object.values(st.tests).filter(x=>x.passed).length}/${CH.length}</b><span>Tests passed</span></div></div>
+  <p class="lbl">Last played: ${esc(when(st.last))}</p>
+  <h3>Chapters</h3>
+  ${CH.map((ch,ci)=>{const ids=L.map((l,i)=>l.c===ci?i:-1).filter(i=>i>=0),d=ids.filter(i=>st.done.includes(i)).length,p=Math.round(d/ids.length*100);return `<div class="crow"><span>${ci+1}. ${esc(ch[0])}</span><div class="cbar"><i class="${p===100?"full":""}" style="width:${p}%"></i></div><span class="mini">${d}/${ids.length}${st.badges.includes(ci)?" · "+esc(ch[1]):""}</span><button class="btn sm" data-test="${ci}" type="button">${st.tests[ci]?(st.tests[ci].passed?"Test ✓ ":"Test ")+st.tests[ci].best+"/"+(TESTS[ci].th.length+TESTS[ci].pr.length)+" · Retake":"Take test"}</button></div>`}).join("")}
+  <h3 style="margin-top:20px">All stops</h3>
+  <div class="scroll"><table><thead><tr><th class="n">#</th><th>Stop</th><th>Status</th><th></th></tr></thead><tbody>
+  ${L.map((l,i)=>`<tr><td class="n">${i+1}</td><td>${esc(l.t)}</td><td>${esc(status(i))}</td><td>${i<=reach()?`<button class="btn sm" data-open="${i}" type="button">Open</button>`:""}</td></tr>`).join("")}
+  </tbody></table></div>
+  <div class="box key" style="margin-top:18px"><h4>Your progress saves automatically</h4><p>It's kept in this browser on this device. Come back tomorrow in the same browser, using the same link (or the same offline file), and you'll continue exactly where you stopped. Private windows, clearing browsing data, another device, or switching between the online link and the offline file all start fresh, so keep a backup code.</p></div>
+  <h3>Backup code</h3>
+  <p class="note" style="margin:0 0 8px">Copy this into a note or email to yourself. Paste it below on any device to restore your progress.</p>
+  <textarea class="code" id="bk" readonly aria-label="Backup code">${esc(code)}</textarea>
+  <div class="acts"><button class="btn" id="cpy" type="button">Copy backup code</button></div>
+  <textarea class="code" id="rs" aria-label="Paste a backup code" placeholder="Paste a backup code here" style="margin-top:12px"></textarea>
+  <div class="acts"><button class="btn" id="rst" type="button">Restore progress</button>${st.intro?"":`<button class="btn go" id="back" type="button">${st.lv<N?"Continue at stop "+(st.lv+1):"Back to the mission"}</button>`}</div>
+  <p class="fb" id="pfb"></p>`;
+  const fb=(m,cl)=>{const f=$("pfb");f.className="fb "+(cl||"hint");f.textContent=m};
+  $("cpy").onclick=async()=>{try{await navigator.clipboard.writeText(code);fb("Backup code copied. Save it somewhere safe.")}catch(e){$("bk").select();fb("Copy isn't allowed here: the code is selected, so press Ctrl+C.")}};
+  $("rst").onclick=()=>{try{const s=JSON.parse(atob($("rs").value.trim()));if(!Array.isArray(s.done))throw 0;st=Object.assign(fresh(),migrate(s));reset();save();fb("Progress restored.");view="progress";render()}catch(e){fb("That code didn't work. Check you copied all of it.","no")}};
+  const b=$("back");if(b)b.onclick=()=>{view=null;render()};
+  c.querySelectorAll("[data-test]").forEach(b=>b.onclick=()=>openTest(+b.dataset.test));
+  c.querySelectorAll("[data-open]").forEach(o=>o.onclick=()=>{st.intro=false;st.lv=+o.dataset.open;st.ph=0;st.max=st.done.includes(st.lv)?3:0;reset();save();view=null;render()});
+}
+const av=`<svg class="av" id="av" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#dbe6ff"/><path d="M10 64c2-14 11-20 22-20s20 6 22 20z" fill="#1446c4"/><circle cx="32" cy="30" r="13" fill="#8a5a3b"/><path d="M18 27c0-11 7-16 14-16s14 5 14 16c-3-4-8-6-14-6s-11 2-14 6z" fill="#ffc93c"/><path d="M42 16c6 1 8 6 6 10" stroke="#e0a800" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="27" cy="31" r="1.8" fill="#121826"/><circle cx="37" cy="31" r="1.8" fill="#121826"/><path d="M27 37c3 3 7 3 10 0" stroke="#121826" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+const say=(who,html)=>`<div class="brief">${av}<div class="bubble"><div class="who">${esc(who)}</div>${html}</div></div>`;
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2600)}
+function rankOf(x){let r=0;RANKS.forEach((k,i)=>{if(x>=k[0])r=i});return r}
+function gain(n,why){
+  const before=rankOf(st.xp);st.xp+=n;const after=rankOf(st.xp);
+  if(after>before)setTimeout(()=>toast(`Promoted: you're now ${RANKS[after][1]}!`),900);
+  toast(`+${n} XP · ${why}`);
+}
+function peek(){$("peek").innerHTML=DF.map(r=>`<tr><td class="n">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n${r[3]==null?" na":""}">${r[3]==null?"NA":r[3]}</td><td class="n">${r[4]}</td></tr>`).join("")}
+const reach=()=>Math.max(st.lv,0,...st.done);
+function header(){
+  $("route").innerHTML=LV.map((lv,li)=>`<div class="lvl"><h4>${esc(lv)}</h4><div class="lchs">${CH.map((ch,ci)=>ch[3]!==li?"":`<div class="ch"><p class="${st.badges.includes(ci)?"got":""}">${esc(ch[0])}</p><div class="stops">${L.map((l,i)=>l.c===ci?`<button class="stop${st.done.includes(i)?" done":""}${i===st.lv&&!st.intro?" cur":""}" data-i="${i}" type="button" aria-label="Stop ${i+1}: ${esc(l.t)}" ${i<=reach()?"":"disabled"}></button>`:"").join("")}</div></div>`).join("")}</div></div>`).join("");
+  const r=rankOf(st.xp),nx=RANKS[r+1];
+  $("srank").textContent=RANKS[r][1];
+  $("snext").textContent=nx?`${st.xp} XP · ${nx[0]-st.xp} to ${nx[1]}`:`${st.xp} XP · top rank`;
+  $("sbar").style.width=(nx?Math.round((st.xp-RANKS[r][0])/(nx[0]-RANKS[r][0])*100):100)+"%";
+  $("slv").textContent=st.done.length+"/"+N;$("sst").textContent=st.streak;
+}
+function cheat(){
+  const items=[];L.forEach((l,i)=>{if(st.done.includes(i))items.push(...l.learnt)});
+  $("cheat").innerHTML=items.length?items.map(x=>`<li><code>${esc(x[0])}</code><span>${esc(x[1])}</span></li>`).join(""):`<li><span>Finish a stop to add its R commands here.</span></li>`;
+}
+function full(l){
+  if(l.type==="order")return l.lines.join("\n");
+  const a=l.type==="fill"?l.ans[0]:l.opts.find(o=>o[1])[0];
+  return l.code?l.code.replace("___",a):a;
+}
+function intro(c){
+  c.innerHTML=`<p class="chap">Mission briefing</p><h2>Welcome to the bed net evaluation</h2>
+  ${say("Amani, senior M&E officer",`<p>Karibu! I'm Amani. You've joined our team to evaluate a programme that gives free bed nets to pregnant women at health clinics in Ghana, Kenya and Uganda.</p><p>Together we'll learn R from the very first line to a finished donor report, using real study data.</p>`)}
+  <p class="lbl">Your route: ${LV.length} levels, ${CH.length} chapters, ${N} stops, from complete beginner to advanced</p>
+  <ul class="map">${CH.map((ch,i)=>`<li><span>${esc(LV[ch[3]])}</span><b>${i+1}. ${esc(ch[0])}</b><span>${esc(ch[2])}</span></li>`).join("")}</ul>
+  <div class="box key"><h4>How every stop works</h4><p><b>Learn</b> the concept with an example. Work through a <b>Case</b> from the field with my guided steps. <b>Try</b> it yourself. Then <b>Think</b>: brainstorming questions, with my answers whenever you need them.</p></div>
+  <div class="acts"><button class="btn go" id="begin" type="button">Start the mission</button></div>`;
+  $("begin").onclick=()=>{st.intro=false;st.ph=0;st.max=0;save();render()};
+}
+function finale(c){
+  c.innerHTML=`<p class="chap">Mission complete</p><h2>You've run a full M&amp;E analysis in R</h2>
+  ${say("Amani",`<p>Hongera! ${st.xp} XP and the rank of ${esc(RANKS[rankOf(st.xp)][1])}. You can now take raw survey data all the way to a finding a donor can act on.</p>`)}
+  <div class="badges">${st.badges.map(i=>`<span class="badge">${esc(CH[i][1])}</span>`).join("")}</div>
+  <p class="lbl">The whole workflow, start to end</p>
+  <pre class="ed">library(haven); library(dplyr); library(ggplot2); library(writexl)
+r4 <- read_dta("R4_GUK.dta")                 # 1. load
+dim(r4); head(r4)                            # 2. check
+r4_main <- r4 %>% filter(V == 0)             # 3. clean
+results <- r4_main %>%                       # 4. indicator
+  filter(!is.na(got_net_vis1)) %>%
+  group_by(country) %>%
+  summarise(n = n(), coverage = mean(got_net_vis1))
+ggplot(results, aes(country, coverage)) +    # 5. chart
+  geom_col()
+write_xlsx(results, "results.xlsx")          # 6. export</pre>
+  <div class="box key"><h4>Next step</h4><p>Open BedNet_Analysis.Rproj in RStudio and run scripts/bednet_ME_analysis.R section by section. You now know what every line does.</p></div>
+  <div class="acts"><button class="btn go" id="replay" type="button">Replay from stop 1</button></div>${navHTML("")}`;
+  bindNav();
+  $("replay").onclick=()=>{st.lv=0;st.ph=0;st.max=st.done.includes(0)?3:0;reset();render()};
+}
+function reset(){cur={tries:0,hint:false,picked:[],step:0,reveal:{},solved:st.done.includes(st.lv)}}
+
+/* ---------- chapter tests ---------- */
+const PASS=4;
+let T=null;
+function outHTML(o){return o.map(x=>`<span class="${x.cls}">${esc(x.text)}</span>`).join("\n")}
+const chEnd=i=>i+1>=N||L[i+1].c!==L[i].c;
+function openTest(ci){T={ci,th:{},pr:{},tries:{},code:TESTS[ci].pr.map(p=>p.start),out:{},msg:{},shown:{},hint:{},done:false};view="test";render();window.scrollTo({top:0,behavior:"smooth"})}
+function afterTest(){const ci=T?T.ci:L[st.lv].c;T=null;view=null;const last=L.reduce((m,l,i)=>l.c===ci?i:m,0);if(st.lv===last){if(last+1<N)goStop(last+1,0);else{st.lv=N;save();render()}}else{render()}window.scrollTo({top:0,behavior:"smooth"})}
+function tScore(){const t=TESTS[T.ci];return t.th.filter((q,i)=>T.th[i]!=null&&q[1][T.th[i]][1]).length+t.pr.filter((p,i)=>T.pr[i]==="ok").length}
+function tAll(){const t=TESTS[T.ci];return t.th.every((q,i)=>T.th[i]!=null)&&t.pr.every((p,i)=>T.pr[i])}
+function testView(c){
+  const ci=T.ci,t=TESTS[ci],ch=CH[ci],prev=st.tests[ci],tot=t.th.length+t.pr.length;
+  if(T.done){
+    const sc=tScore(),pass=sc>=PASS;
+    c.innerHTML=`<p class="chap">Chapter test · ${esc(LV[ch[3]])} · ${esc(ch[0])}</p><h2>${pass?"Test passed":"Test complete"}: ${sc} out of ${tot}</h2>
+    ${say("Amani",pass?`<p>Well done! You've shown you understand <b>${esc(ch[0])}</b> in theory and in practice.${sc<tot?" Look back at the questions marked with a cross before moving on.":""}</p>`:`<p>You need ${PASS} out of ${tot} to pass. Review the explanations above, revisit the chapter's stops, and retake the test whenever you're ready. There's no limit on retakes.</p>`)}
+    <div class="pgrid"><div class="tile"><b>${t.th.filter((q,i)=>q[1][T.th[i]][1]).length}/${t.th.length}</b><span>Theory</span></div><div class="tile"><b>${t.pr.filter((p,i)=>T.pr[i]==="ok").length}/${t.pr.length}</b><span>Practical</span></div><div class="tile"><b>${Math.max(sc,prev?prev.best:0)}/${tot}</b><span>Best score</span></div></div>
+    <div class="acts">${chEnd(st.lv)&&L[st.lv].c===ci&&st.lv+1<N?`<button class="btn go" id="tnext" type="button">Continue to ${esc(CH[ci+1][0])}</button>`:`<button class="btn go" id="tnext" type="button">Back to the mission</button>`}<button class="btn" id="tagain" type="button">Retake the test</button><button class="btn" id="tprog" type="button">See my progress</button></div>`;
+    $("tnext").onclick=afterTest;$("tagain").onclick=()=>openTest(ci);$("tprog").onclick=()=>{T=null;view="progress";render()};
+    return;
+  }
+  c.innerHTML=`<p class="chap">Chapter test · ${esc(LV[ch[3]])} · ${esc(ch[0])}</p><h2>Test: ${esc(ch[0])}</h2>
+  ${say("Amani",`<p>Time to check what stuck from <b>${esc(ch[2])}</b>. Part A has ${t.th.length} theory questions; Part B has ${t.pr.length} practical tasks you code yourself. Score ${PASS} out of ${tot} to pass.${prev?` Your best so far: ${prev.best}/${tot}.`:""}</p><p>Stuck? Every question explains its answer, and each task has a hint and a model answer.</p>`)}
+  <h3 class="tpart">Part A · Theory</h3>
+  ${t.th.map((q,i)=>{const a=T.th[i];return`<div class="tq"><h4>${i+1}. ${esc(q[0])}</h4><div class="opts">${q[1].map((o,j)=>`<button class="opt${a!=null&&o[1]?" good":""}${a===j&&!o[1]?" bad":""}" data-tq="${i}" data-to="${j}" type="button" ${a!=null?"disabled":""}>${esc(o[0])}</button>`).join("")}</div>${a!=null?`<p class="texp"><b>${q[1][a][1]?"✓ Correct.":"✗ Not quite."}</b> ${q[1][a][1]?"":esc(q[1][a][2]||"")+" "}${esc(q[2])}</p>`:""}</div>`}).join("")}
+  <h3 class="tpart">Part B · Practical</h3>
+  ${t.pr.map((p,i)=>{const r=T.pr[i];return`<div class="tq"><h4>${i+1}. ${esc(p.task)}${r==="ok"?'<span class="tbadge">Solved</span>':r==="shown"?'<span class="tbadge no">Answer shown</span>':""}</h4>
+    ${p.setup?`<p class="lbl">Already loaded for you</p><pre class="ed tsetup">${esc(p.setup)}</pre>`:""}
+    <p class="lbl">Your code</p><textarea class="redit" id="tc${i}" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Your code for task ${i+1}" ${r?"readonly":""}>${esc(r==="shown"?p.ref:T.code[i])}</textarea>
+    <div class="rbar">${r?"":`<button class="btn sm" data-trun="${i}" type="button">&#9654; Run</button><button class="btn sm go" data-tsub="${i}" type="button">Submit answer</button><button class="btn sm" data-thint="${i}" type="button">Hint</button>${(T.tries[i]||0)>=2?`<button class="btn sm" data-tshow="${i}" type="button">Show model answer</button>`:""}`}</div>
+    ${T.hint[i]&&!r?`<p class="fb hint">Hint: ${esc(p.hint)}</p>`:""}${T.msg[i]?`<p class="fb ${T.msg[i][0]}">${esc(T.msg[i][1])}</p>`:""}
+    ${T.out[i]?`<pre class="con rout">${outHTML(T.out[i])}</pre>`:""}
+    ${r==="shown"?`<p class="texp">Model answer shown above: run it in the console on the right to see the result. No marks this time; retake the test to earn them.</p>`:""}</div>`}).join("")}
+  <div class="acts"><button class="btn go" id="tfin" type="button" ${tAll()?"":"disabled"}>${tAll()?"See my score":"Answer every question to finish"}</button><button class="btn" id="tskip" type="button">${prev?"Leave the test":"Skip for now"}</button></div>`;
+  c.querySelectorAll("[data-tq]").forEach(b=>b.onclick=()=>{const i=+b.dataset.tq;if(T.th[i]!=null)return;T.th[i]=+b.dataset.to;card()});
+  t.pr.forEach((p,i)=>{const ta=$("tc"+i);ta.oninput=()=>{T.code[i]=ta.value};ta.onkeydown=e=>edKeys(e,ta,()=>{const b=c.querySelector(`[data-trun="${i}"]`);if(b)b.click()})});
+  const pre=i=>(t.pr[i].setup?t.pr[i].setup+"\n":"");
+  c.querySelectorAll("[data-trun]").forEach(b=>b.onclick=()=>{const i=+b.dataset.trun,r=RMini.sandbox(pre(i)+T.code[i]);T.out[i]=r.out.filter(o=>!(t.pr[i].setup&&o.cls==="c"&&false));if(r.error)T.out[i].push({cls:"e",text:"Error: "+r.error});T.msg[i]=null;card()});
+  c.querySelectorAll("[data-tsub]").forEach(b=>b.onclick=()=>{const i=+b.dataset.tsub;if(!T.code[i].trim()){T.msg[i]=["no","Write your code first."];return card()}const r=RMini.check(pre(i)+T.code[i],pre(i)+t.pr[i].ref);T.out[i]=r.out.slice();if(r.error)T.out[i].push({cls:"e",text:"Error: "+r.error});if(r.ok){T.pr[i]="ok";T.msg[i]=["ok","Correct! Your code gives the right result."]}else{T.tries[i]=(T.tries[i]||0)+1;T.msg[i]=["no",(r.error?"Your code stopped with an error. Read the red message, fix it and submit again.":"It runs, but the result isn't what the task asks for. Compare your output with the task.")+(T.tries[i]>=2?" Stuck? Use the hint or ask for the model answer.":"")]}card()});
+  c.querySelectorAll("[data-thint]").forEach(b=>b.onclick=()=>{T.hint[+b.dataset.thint]=true;card()});
+  c.querySelectorAll("[data-tshow]").forEach(b=>b.onclick=()=>{const i=+b.dataset.tshow;T.pr[i]="shown";const r=RMini.sandbox(pre(i)+t.pr[i].ref);T.out[i]=r.out;T.msg[i]=null;card()});
+  $("tfin").onclick=()=>{if(!tAll())return;const sc=tScore(),first=!prev,pass=sc>=PASS,was=prev&&prev.passed;
+    const thOk=t.th.filter((q,i)=>q[1][T.th[i]][1]).length,prOk=t.pr.filter((p,i)=>T.pr[i]==="ok").length;
+    st.tests[ci]={best:Math.max(sc,prev?prev.best:0),last:sc,passed:!!(pass||was),date:Date.now()};
+    if(first){gain(thOk*5+prOk*15+(pass?20:0),pass?"chapter test passed":"chapter test done")}else if(pass&&!was){gain(20,"chapter test passed")}
+    T.done=true;save();header();card();window.scrollTo({top:0,behavior:"smooth"})};
+  $("tskip").onclick=afterTest;
+}
+
+/* ---------- practice console ---------- */
+function edKeys(e,ta,run){
+  if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();run();return}
+  if(e.key==="Tab"&&!e.shiftKey){e.preventDefault();const a=ta.selectionStart,b=ta.selectionEnd;ta.value=ta.value.slice(0,a)+"  "+ta.value.slice(b);ta.selectionStart=ta.selectionEnd=a+2;ta.dispatchEvent(new Event("input"))}
+}
+const REX=[["Coverage by country","df %>%\n  group_by(country) %>%\n  summarise(coverage = mean(got_net), n = n())"],["Missing ages","mean(df$age)\nmean(df$age, na.rm = TRUE)\nsum(is.na(df$age))"],["Filter","df %>% filter(country == \"Kenya\")"],["New column","df %>% mutate(teen = age < 20)"],["Count","df %>% count(country, got_net)"],["Look","str(df)\nsummary(df$age)"]];
+function consoleInit(){
+  const ta=$("rsrc"),o=$("rout"),CK="rfm-console";
+  let saved=null;try{saved=localStorage.getItem(CK)}catch(e){}
+  ta.value=saved!=null?saved:"# Type R code here, then press Run\ndf %>%\n  group_by(country) %>%\n  summarise(coverage = mean(got_net))";
+  const run=()=>{const src=ta.value;if(!src.trim())return;const res=RMini.run(src);o.innerHTML=(o.innerHTML?o.innerHTML+"\n":"")+outHTML(res);o.scrollTop=o.scrollHeight};
+  ta.oninput=()=>{try{localStorage.setItem(CK,ta.value)}catch(e){}};
+  ta.onkeydown=e=>edKeys(e,ta,run);
+  $("rrun").onclick=run;
+  $("rclr").onclick=()=>{o.innerHTML=""};
+  $("rrst").onclick=()=>{RMini.reset();o.innerHTML=(o.innerHTML?o.innerHTML+"\n":"")+'<span class="m"># df reset to the original 8 rows; your other objects were cleared</span>'};
+  $("rex").innerHTML=REX.map((x,i)=>`<button type="button" data-rx="${i}">${esc(x[0])}</button>`).join("");
+  $("rex").querySelectorAll("[data-rx]").forEach(b=>b.onclick=()=>{ta.value=REX[+b.dataset.rx][1];ta.oninput();run();ta.focus({preventScroll:true});ta.setSelectionRange(0,0);ta.scrollLeft=0;ta.scrollTop=0});
+}
+function card(){
+  const c=$("card");
+  if(view==="test"&&T)return testView(c);
+  if(view==="progress")return progress(c);
+  if(view==="welcome")return welcome(c);
+  if(st.intro)return intro(c);
+  if(st.lv>=N)return finale(c);
+  const l=L[st.lv],done=st.done.includes(st.lv),max=done?3:st.max;
+  const tabs=`<div class="tabs" role="tablist">${PH.map((p,i)=>`<button class="tab${i===st.ph?" on":""}${i<max||done?" ok":""}" data-p="${i}" type="button" role="tab" aria-selected="${i===st.ph}" ${i>max?"disabled":""}>${i+1}. ${p}</button>`).join("")}</div>`;
+  let body="";
+  if(st.ph===0){const k=l.learn;
+    body=say("Amani explains",`<p>${esc(k.what)}</p>`)+
+    `<div class="box ana"><h4>Think of it like this</h4><p>${esc(k.ana)}</p></div>`+
+    (k.code?`<p class="lbl">Example</p><pre class="ed">${esc(k.code)}</pre>`:"")+(k.out?`<p class="lbl">R prints</p><pre class="ed out">${esc(k.out)}</pre>`:"")+
+    `<div class="box key"><h4>Key point</h4><p>${esc(k.key)}</p></div>`+
+    `<div class="acts"><button class="btn go" id="toCase" type="button">Got it: show me a case</button></div>`;
+  }else if(st.ph===1){const k=l.cs;
+    body=say("Amani: field case",`<p>${esc(k.s)}</p>`)+
+    `<p class="lbl">Let's reason it through together</p><ul class="steps">${k.steps.slice(0,cur.step).map((s,i)=>`<li><b>${i+1}</b><span>${esc(s)}</span></li>`).join("")}</ul>`+
+    `<div class="acts">${cur.step<k.steps.length?`<button class="btn" id="nextStep" type="button">${cur.step?"Next step":"Walk me through it"}</button>`:""}<button class="btn go" id="toTry" type="button">I'm ready to try</button></div>`;
+  }else if(st.ph===2){
+    const code=l.type==="order"||l.code;
+    body=say("Your turn",`<p class="q">${esc(l.q)}</p>`)+
+    (code?`<pre class="ed" id="ed">${edHTML(l)}</pre>`:"")+
+    (l.type==="choose"?`<div class="opts">${l.opts.map((o,i)=>`<button class="opt" data-o="${i}" type="button">${esc(o[0])}</button>`).join("")}</div>`:"")+
+    (l.type==="order"?`<div class="pool" id="pool">${l.mix.filter(k=>!cur.picked.includes(k)).map(k=>`<button class="ln" data-k="${k}" type="button">${esc(l.lines[k])}</button>`).join("")}</div>`:"")+
+    `<div class="acts">${l.type!=="choose"?`<button class="btn go" id="check" type="button">Check</button>`:""}${l.hint?`<button class="btn" id="hint" type="button">Hint</button>`:""}<button class="btn" id="reCase" type="button">Review the case</button><button class="btn" id="showAns" type="button" ${cur.tries>=2?"":"hidden"}>Show me the answer</button></div>`+
+    `<p class="fb" id="fb"></p><div id="win"></div>`;
+  }else{
+    body=say("Amani: let's brainstorm",`<p>No marks here: jot your thinking first, then compare with my answer. Being honest about what you missed is how it sticks.</p>`)+
+    l.bs.map((b,i)=>{const id=st.lv+"-"+i,r=st.think[id],open=cur.reveal[i]||r!=null;
+      return `<div class="think"><h4>${i+1}. ${esc(b[0])}</h4><textarea id="t${i}" aria-label="Your answer" placeholder="Your ideas...">${esc(cur.reveal["t"+i]||"")}</textarea>${open?`<div class="ans"><b>Amani's answer:</b> ${esc(b[1])}</div>${r==null?`<div class="rate"><span>How did you do?</span><button class="btn sm" data-r="${i}" data-v="5" type="button">I had it</button><button class="btn sm" data-r="${i}" data-v="3" type="button">Partly</button><button class="btn sm" data-r="${i}" data-v="2" type="button">New to me</button></div>`:`<div class="rate"><span>Thanks for reflecting (+${r} XP)</span></div>`}`:`<button class="btn sm" data-a="${i}" type="button">Show Amani's answer</button>`}</div>`}).join("")+
+    `<div class="acts"><button class="btn go" id="next" type="button">${chEnd(st.lv)&&!st.tests[L[st.lv].c]&&st.done.includes(st.lv)?"Take the chapter test":st.lv+1<N?"Next stop":"Finish the mission"}</button></div>`;
+  }
+  c.innerHTML=`<p class="chap">Stop ${st.lv+1} of ${N} · ${esc(LV[CH[l.c][3]])} · ${esc(CH[l.c][0])}</p><h2>${esc(l.t)}</h2>${tabs}${navHTML("topnav")}${body}${navHTML("")}`;
+  bind(l);bindNav();
+  if(st.ph===2&&cur.solved)showWin(l,false);
+}
+function edHTML(l){
+  if(l.type==="order")return cur.picked.length?cur.picked.map((k,j)=>`<span class="pick" data-j="${j}" role="button" tabindex="0">${esc(l.lines[k])}</span>`).join(""):`<span class="empty"># Click the lines below to build your code</span>`;
+  const [a,b]=l.code.split("___");
+  if(l.type==="fill")return esc(a)+`<input id="blank" aria-label="Missing code" autocomplete="off" autocapitalize="off" spellcheck="false">`+esc(b||"");
+  return b===undefined?esc(a):esc(a)+`<span class="gap">?</span>`+esc(b);
+}
+function go(ph){st.ph=ph;if(ph>st.max)st.max=ph;save();card();}
+function canNext(){
+  if(st.lv>=N)return false;
+  const done=st.done.includes(st.lv);
+  if(st.ph===2)return done;
+  if(st.ph===3)return true;
+  return true;
+}
+function navHTML(cls){
+  const atStart=st.lv===0&&st.ph===0;
+  const where=st.lv>=N?"Mission complete":`Stop ${st.lv+1} · ${PH[st.ph]}`;
+  const nxt=st.lv>=N?"":st.ph===3?(chEnd(st.lv)&&!st.tests[L[st.lv].c]&&st.done.includes(st.lv)?"Chapter test ›":st.lv+1<N?"Next stop ›":"Finish ›"):"Next ›";
+  return `<div class="nav ${cls}"><button class="btn sm" data-nav="prev" type="button" ${atStart?"disabled":""} aria-label="Previous step">‹ Previous</button><span class="mini">${where}</span>${nxt?`<button class="btn sm${canNext()?" go":""}" data-nav="next" type="button" ${canNext()?"":"disabled title=\"Solve the puzzle first\""} aria-label="Next step">${nxt}</button>`:"<span></span>"}</div>`;
+}
+function goStop(lv,ph){st.intro=false;st.lv=lv;st.max=st.done.includes(lv)?3:Math.max(ph,0);st.ph=ph;reset();save();view=null;render();window.scrollTo({top:0,behavior:"smooth"})}
+function navPrev(){
+  if(st.lv>=N)return goStop(N-1,3);
+  if(st.ph>0){cur.step=st.ph-1===1?L[st.lv].cs.steps.length:cur.step;return go(st.ph-1)}
+  if(st.lv>0)goStop(st.lv-1,st.done.includes(st.lv-1)?3:0);
+}
+function navNext(){
+  if(!canNext())return;
+  if(st.ph===0){if(!st.learned.includes(st.lv)){st.learned.push(st.lv);gain(5,"concept learned");header()}return go(1)}
+  if(st.ph<3)return go(st.ph+1);
+  if(chEnd(st.lv)&&!st.tests[L[st.lv].c]&&st.done.includes(st.lv))return openTest(L[st.lv].c);
+  if(st.lv+1<N)goStop(st.lv+1,0);else{st.lv=N;save();render();window.scrollTo({top:0,behavior:"smooth"})}
+}
+function bindNav(){document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>b.dataset.nav==="prev"?navPrev():navNext())}
+document.addEventListener("keydown",e=>{if(view||st.intro||e.altKey||e.ctrlKey||e.metaKey)return;const t=e.target.tagName;if(t==="INPUT"||t==="TEXTAREA")return;if(e.key==="ArrowLeft")navPrev();else if(e.key==="ArrowRight")navNext()});
+function feedback(cls,msg){const f=$("fb");f.className="fb "+cls;f.textContent=msg}
+function wrong(msg){
+  cur.tries++;st.streak=0;header();
+  const c=$("card");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");
+  feedback("no",(msg?msg+" ":"Not quite. ")+(cur.tries>=2?"Stuck? Review the case or ask me for the answer.":"Try again."));
+  const s=$("showAns");if(s&&cur.tries>=2)s.hidden=false;
+}
+function right(l,assisted){
+  const first=!st.done.includes(st.lv);
+  cur.solved=true;
+  if(first){st.done.push(st.lv);gain(assisted?5:cur.tries===0?20:10,assisted?"learned from the answer":"puzzle solved")}
+  st.streak=assisted?0:cur.tries===0?st.streak+1:1;
+  if(first&&L.filter(x=>x.c===l.c).every((x,i)=>st.done.includes(L.indexOf(x)))&&!st.badges.includes(l.c)){st.badges.push(l.c);setTimeout(()=>toast(`Chapter badge earned: ${CH[l.c][1]}`),1400);const lv=CH[l.c][3];if(CH.every((ch,ci)=>ch[3]!==lv||st.badges.includes(ci)))setTimeout(()=>toast(`${LV[lv]} level complete! ${lv<2?"On to "+LV[lv+1]+".":"You are now an advanced R analyst."}`),4200)}
+  if(st.max<3)st.max=3;
+  save();header();cheat();
+  $("con").textContent=l.out;
+  showWin(l,first,assisted);
+  document.querySelectorAll(".nav").forEach(n=>{const d=document.createElement("div");d.innerHTML=navHTML(n.classList.contains("topnav")?"topnav":"");n.replaceWith(d.firstChild)});bindNav();
+  const a=$("av");if(a){a.classList.remove("hop");void a.offsetWidth;a.classList.add("hop")}
+}
+function showWin(l,fresh,assisted){
+  const f=$("fb");if(f)f.className="fb";
+  const b=$("blank");if(b){b.value=l.ans[0];b.disabled=true}
+  if(l.type==="order"){cur.picked=l.lines.map((_,i)=>i);const e=$("ed");if(e)e.innerHTML=edHTML(l);const p=$("pool");if(p)p.innerHTML=""}
+  document.querySelectorAll(".opt").forEach(o=>{if(l.opts[o.dataset.o][1])o.classList.add("good");o.disabled=true});
+  const s=$("showAns");if(s)s.hidden=true;
+  const tag=fresh?(assisted?"+5 XP":cur.tries===0?"+20 XP":"+10 XP"):"Solved";
+  $("win").innerHTML=`<div class="win"><h3><span class="tag">${tag}</span>${assisted?"Here's the answer":"Correct!"}</h3><p>${esc(l.ex)}</p>${l.type!=="choose"?`<p class="lbl">Full code</p><pre class="ed">${esc(full(l))}</pre>`:""}<div class="acts"><button class="btn go" id="toThink" type="button">Brainstorm: lock it in</button><button class="btn" id="copy" type="button">Copy code for RStudio</button></div><p class="fb" id="fb2"></p></div>`;
+  $("toThink").onclick=()=>go(3);
+  $("copy").onclick=async()=>{const t=full(l),f=$("fb2");try{await navigator.clipboard.writeText(t);f.className="fb hint";f.textContent="Copied. Paste it into RStudio and run it."}catch(e){f.className="fb hint";f.textContent="Copy isn't allowed here. The code is: "+t}};
+}
+function bind(l){
+  document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{if(!t.disabled)go(+t.dataset.p)});
+  if(st.ph===0)$("toCase").onclick=()=>{if(!st.learned.includes(st.lv)){st.learned.push(st.lv);gain(5,"concept learned");header()}go(1)};
+  if(st.ph===1){const n=$("nextStep");if(n)n.onclick=()=>{cur.step++;card()};$("toTry").onclick=()=>go(2)}
+  if(st.ph===3){
+    document.querySelectorAll("textarea").forEach(t=>t.oninput=()=>{cur.reveal["t"+t.id.slice(1)]=t.value});
+    document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{cur.reveal[b.dataset.a]=true;card()});
+    document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const id=st.lv+"-"+b.dataset.r;if(st.think[id]==null){st.think[id]=+b.dataset.v;gain(+b.dataset.v,"reflection");save();header()}card()});
+    $("next").onclick=()=>{if(chEnd(st.lv)&&!st.tests[L[st.lv].c]&&st.done.includes(st.lv))return openTest(L[st.lv].c);st.lv++;st.ph=0;st.max=st.done.includes(st.lv)?3:0;reset();save();render();window.scrollTo({top:0,behavior:"smooth"})};
+    return;
+  }
+  if(st.ph!==2)return;
+  $("reCase").onclick=()=>{cur.step=l.cs.steps.length;go(1)};
+  $("showAns").onclick=()=>right(l,true);
+  const h=$("hint");if(h)h.onclick=()=>{cur.hint=true;feedback("hint","Hint: "+l.hint)};
+  if(cur.solved)return;
+  if(l.type==="fill"){
+    const b=$("blank");
+    const chk=()=>{if(cur.solved)return;const v=b.value.trim().replace(/\s+/g," ");if(!v){feedback("no","Type your answer in the dashed box.");return}l.ans.includes(v)?right(l):wrong(l.ans.some(a=>a.toLowerCase()===v.toLowerCase())?"Close! R is case-sensitive: check your capitals.":null)};
+    $("check").onclick=chk;b.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();chk()}});
+    b.focus({preventScroll:true});
+  }
+  if(l.type==="choose")document.querySelectorAll(".opt").forEach(btn=>btn.onclick=()=>{if(cur.solved)return;const o=l.opts[btn.dataset.o];if(o[1])right(l);else{btn.classList.add("bad");btn.disabled=true;wrong(o[2])}});
+  if(l.type==="order"){
+    document.querySelectorAll(".ln").forEach(btn=>btn.onclick=()=>{cur.picked.push(+btn.dataset.k);card()});
+    document.querySelectorAll(".pick").forEach(sp=>{const rm=()=>{cur.picked.splice(+sp.dataset.j,1);card()};sp.onclick=rm;sp.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();rm()}}});
+    $("check").onclick=()=>{if(cur.picked.length<l.lines.length){feedback("no","Add all "+l.lines.length+" lines first.");return}if(cur.picked.every((k,i)=>k===i))right(l);else{cur.picked=[];card();wrong("The order isn't right yet, so the lines were reset.")}};
+  }
+}
+function render(){header();card();cheat()}
+$("prog").onclick=()=>{view=view==="progress"?null:"progress";render();window.scrollTo({top:0,behavior:"smooth"})};
+$("route").addEventListener("click",e=>{const b=e.target.closest(".stop");if(!b||b.disabled)return;st.intro=false;st.lv=+b.dataset.i;st.ph=0;st.max=st.done.includes(st.lv)?3:0;reset();save();view=null;render()});
+$("reset").onclick=()=>{st=fresh();view=null;reset();save();$("con").textContent="> # Output appears here as you work";render()};
+function start(data){
+  let s=data&&data.st;
+  if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}}
+  if(s&&Array.isArray(s.done)){st=Object.assign(fresh(),migrate(s));st.lv=Math.min(Math.max(+st.lv||0,0),N)}
+  if(!st.intro&&(st.done.length||st.lv>0||st.ph>0))view="welcome";
+  reset();peek();render();
+}
+consoleInit();
+window.claude?.hot?.snapshot?.(()=>({st}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
