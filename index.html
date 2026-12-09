@@ -160,6 +160,49 @@ td.na{color:var(--coral);font-weight:600}
 .tscore{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
 .tbadge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin-left:6px;background:var(--lime);color:#121826;vertical-align:middle}
 .tbadge.no{background:var(--line);color:var(--ink)}
+.ptabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--panel);border-radius:14px;padding:5px;margin:0 0 14px}
+.ptab{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--mute);font-weight:700;font-size:15px}
+.ptab[aria-selected=true]{background:var(--net);color:#fff}
+.ptab:hover:not([aria-selected=true]){color:var(--ink)}
+.vstage{position:relative;aspect-ratio:16/10;background:radial-gradient(120% 90% at 20% 10%,#1d43b0 0%,#0f172a 55%,#0b1020 100%);color:#e7ecf6;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:clamp(14px,3vw,26px)}
+.vstage>*{animation:vin .45s ease both}
+@keyframes vin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.vt{text-align:center}
+.vt h3{font-size:clamp(22px,2.6vw,30px);line-height:1.15;margin:10px 0 6px}
+.vt p{margin:0;color:#b9c6e6}
+.vchip{display:inline-block;background:#ffffff1f;border-radius:999px;padding:3px 12px;font-size:13px;color:var(--lime);font-weight:700}
+.vnet{width:120px;height:44px;margin:16px auto 0;background:repeating-linear-gradient(45deg,#ffffff33 0 2px,transparent 2px 14px),repeating-linear-gradient(-45deg,#ffffff33 0 2px,transparent 2px 14px);border-radius:60px 60px 10px 10px;animation:vfloat 3s ease-in-out infinite}
+@keyframes vfloat{50%{transform:translateY(-6px)}}
+.vtxt h4{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:18px;color:#fff}
+.vic{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--lime);color:#121826;font-size:16px;font-weight:800}
+.vtxt p{margin:0;font-size:clamp(15px,1.5vw,18px);line-height:1.6}
+.vtxt [data-l]{transition:color .3s,background .3s;border-radius:4px;color:#aab6d3}
+.vtxt [data-l].now{color:#fff;background:#ffffff14}
+.vtxt h4[data-l].now{background:none}
+.vana{border-left:4px solid #ffc93c;padding-left:14px}
+.vkey{border-left:4px solid var(--lime);padding-left:14px}
+.vcode{background:#0b1020;border:1px solid #ffffff22;border-radius:12px;overflow:hidden;box-shadow:0 12px 30px #0006}
+.vbar{display:flex;align-items:center;gap:6px;padding:7px 10px;background:#ffffff10;font-size:12px;color:#b9c6e6}
+.vbar i{width:9px;height:9px;border-radius:50%;background:#ff5f57}.vbar i:nth-child(2){background:#febc2e}.vbar i:nth-child(3){background:#28c840}
+.vbar span{margin-left:6px;font-family:"JetBrains Mono",monospace}
+.vtype,.vout{margin:0;padding:12px 14px;font:13px/1.55 "JetBrains Mono",ui-monospace,monospace;white-space:pre;overflow:auto;max-height:100%}
+.vtype::after{content:"▌";color:var(--lime);animation:vblink 1s steps(1) infinite}
+@keyframes vblink{50%{opacity:0}}
+.vout{color:#b9f5c4}
+.vcap{margin:10px 0 0;text-align:center;color:#d7e2ff;font-size:14px}
+.vendc .acts{justify-content:center;margin-top:16px}
+.vghost{background:transparent;color:#fff;border-color:#ffffff55}
+.vbig{position:absolute;left:0;right:0;bottom:16px;margin:0 auto;width:64px;height:64px;border-radius:50%;border:0;background:#b8f23aee;color:#121826;font-size:30px;box-shadow:0 8px 30px #0008;animation:none}
+.vbig:hover{filter:brightness(1.08)}
+.vstage:has(.vbig) .vt{margin-bottom:56px}
+.vprog{display:flex;gap:4px;margin:10px 0 8px}
+.vprog button{flex:1;height:14px;padding:4px 0;border:0;background:transparent}
+.vprog i{display:block;height:6px;border-radius:3px;background:var(--line)}
+.vprog .done i{background:var(--net2)}.vprog .on i{background:var(--lime)}
+.vctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.vctl .mini{margin-left:auto}
+.vid .note{margin-top:10px}
+.redit,.vtype,.vout,.con,.ed{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 .con{background:var(--ed);color:var(--edink);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.6;white-space:pre;overflow-x:auto;margin:0;min-height:100px}
 .cheat{display:grid;gap:6px;margin:0;padding:0;list-style:none;max-height:420px;overflow:auto}
 .cheat li{display:flex;gap:10px;align-items:baseline;font-size:15px;flex-wrap:wrap}
@@ -217,7 +260,17 @@ td.na{color:var(--coral);font-weight:600}
     <section class="card" id="card" aria-live="polite"></section>
     <aside class="side">
       <div class="card">
-        <div class="rcon">
+        <div class="ptabs" role="tablist" aria-label="Video or R console">
+          <button class="ptab" id="tVid" type="button" role="tab" aria-selected="true" aria-controls="paneVid">&#9654; Concept video</button>
+          <button class="ptab" id="tCon" type="button" role="tab" aria-selected="false" aria-controls="paneCon">&gt;_ R console</button>
+        </div>
+        <div id="paneVid" class="vid" role="tabpanel" aria-labelledby="tVid">
+          <div class="vstage" id="vstage" aria-live="polite"></div>
+          <div class="vprog" id="vprog"></div>
+          <div class="vctl"><button class="btn sm go" id="vplay" type="button">&#9654; Play</button><button class="btn sm" id="vprev" type="button" aria-label="Previous scene">&#8249;</button><button class="btn sm" id="vnext" type="button" aria-label="Next scene">&#8250;</button><button class="btn sm" id="vmute" type="button"></button><button class="btn sm" id="vspeed" type="button" aria-label="Playback speed">1×</button><span class="mini" id="vtime"></span></div>
+          <p class="note">A short narrated explainer for this stop. It changes as you move through the mission and works offline. The voice is your computer's own.</p>
+        </div>
+        <div class="rcon" id="paneCon" role="tabpanel" aria-labelledby="tCon" hidden>
           <h3>R console</h3>
           <p class="note">Type R code and press Run. It works offline on <code>df</code>, a mini practice copy of the R4 survey (1 = got a net, 0 = didn't; the real file has 3,271 women). Type <code>df</code> to see it. Base R and the main dplyr verbs work; charts, files and packages need RStudio.</p>
           <div class="rex" id="rex" aria-label="Example scripts"></div>
@@ -1571,7 +1624,7 @@ function bind(l){
     $("check").onclick=()=>{if(cur.picked.length<l.lines.length){feedback("no","Add all "+l.lines.length+" lines first.");return}if(cur.picked.every((k,i)=>k===i))right(l);else{cur.picked=[];card();wrong("The order isn't right yet, so the lines were reset.")}};
   }
 }
-function render(){header();card();cheat()}
+function render(){header();card();cheat();if(typeof vLoad==='function'&&$('vstage').childElementCount)vLoad(st.lv)}
 function pShow(open){const p=$("ppanel"),b=$("ptog");p.hidden=!open;b.setAttribute("aria-expanded",open);b.title=open?"Hide my progress":"Show my progress"}
 $("ptog").onclick=()=>pShow($("ppanel").hidden);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ppanel").hidden){pShow(false);$("ptog").focus()}});
@@ -1588,6 +1641,85 @@ function start(data){
   reset();render();
 }
 consoleInit();
+/* ---------- concept videos (animated, narrated, offline) ---------- */
+const PK="rfm-pane";
+const TTS="speechSynthesis" in window?window.speechSynthesis:null;
+const V={i:-1,scenes:[],s:0,playing:false,timers:[],voice:null,mute:false,speed:1,token:0};
+try{const o=JSON.parse(localStorage.getItem("rfm-vid")||"{}");V.mute=!!o.mute;V.speed=o.speed||1}catch(e){}
+const vSave=()=>{try{localStorage.setItem("rfm-vid",JSON.stringify({mute:V.mute,speed:V.speed}))}catch(e){}};
+function pickVoice(){if(!TTS)return;const vs=TTS.getVoices();V.voice=vs.find(v=>/en[-_](GB|KE|ZA|NG)/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||vs[0]||null}
+if(TTS){pickVoice();TTS.onvoiceschanged=pickVoice}
+function speakable(t){return t.replace(/<-/g," arrow ").replace(/%>%|\|>/g," pipe ").replace(/==/g," equals ").replace(/!=/g," is not ").replace(/>=/g," at least ").replace(/<=/g," at most ").replace(/\$/g," dollar ").replace(/([A-Za-z])_([A-Za-z])/g,"$1 $2").replace(/\(\)/g,"").replace(/[`#~]/g," ").replace(/\s+/g," ").trim()}
+const sentences=t=>(t.match(/[^.!?]+[.!?]+["')]*|[^.!?]+$/g)||[t]).map(x=>x.trim()).filter(Boolean);
+function vScenes(i){
+  const l=L[i],k=l.learn,ch=CH[l.c],sc=[];
+  sc.push({kind:"title",lines:[`Stop ${i+1}. ${l.t}.`],html:()=>`<div class="vt"><span class="vchip">${esc(LV[ch[3]])} · ${esc(ch[0])}</span><h3>${esc(l.t)}</h3><p>Stop ${i+1} of ${N}</p><div class="vnet" aria-hidden="true"></div></div>`});
+  const wl=sentences(k.what);
+  sc.push({kind:"idea",lines:wl,html:()=>`<div class="vtxt"><h4><span class="vic">1</span>The idea</h4><p>${wl.map((s,j)=>`<span data-l="${j}">${esc(s)}</span>`).join(" ")}</p></div>`});
+  const al=sentences(k.ana);
+  sc.push({kind:"ana",lines:["Think of it like this.",...al],html:()=>`<div class="vtxt vana"><h4 data-l="0"><span class="vic">💡</span>Think of it like this</h4><p>${al.map((s,j)=>`<span data-l="${j+1}">${esc(s)}</span>`).join(" ")}</p></div>`});
+  if(k.code)sc.push({kind:"code",lines:["Here's how it looks in R."],type:k.code,html:()=>`<div class="vcode"><div class="vbar"><i></i><i></i><i></i><span>script.R</span></div><pre class="vtype"></pre></div><p class="vcap" data-l="0">Here's how it looks in R.</p>`});
+  if(k.out)sc.push({kind:"out",lines:["And this is what R prints."],html:()=>`<div class="vcode"><div class="vbar"><i></i><i></i><i></i><span>Console</span></div><pre class="vout">${esc(k.out)}</pre></div><p class="vcap" data-l="0">And this is what R prints.</p>`});
+  const kl=sentences(k.key);
+  sc.push({kind:"key",lines:["Key point.",...kl],html:()=>`<div class="vtxt vkey"><h4 data-l="0"><span class="vic">★</span>Key point</h4><p>${kl.map((s,j)=>`<span data-l="${j+1}">${esc(s)}</span>`).join(" ")}</p></div>`});
+  const runnable=k.code&&!RMini.sandbox(k.code).error;
+  sc.push({kind:"end",lines:[runnable?"Now it's your turn. Run this example in the R console, then work through the case.":"Now it's your turn. Open the R console to practise, then work through the case."],runnable,html:()=>`<div class="vt vendc"><h3>Your turn</h3><p data-l="0">${runnable?"Run this example in the R console, then work through the case.":"Practise in the R console, then work through the case."}</p><div class="acts"><button class="btn go sm" type="button" data-vgo="1">${runnable?"Try it in the R console":"Open the R console"}</button><button class="btn sm vghost" type="button" data-vgo="0">Replay video</button></div></div>`});
+  return sc;
+}
+function vClear(){V.token++;V.timers.forEach(clearTimeout);V.timers=[];if(TTS)TTS.cancel()}
+function vLoad(i){i=Math.max(0,Math.min(i,N-1));if(i===V.i)return;vClear();V.i=i;V.scenes=vScenes(i);V.s=0;V.playing=false;V.fresh=true;vShow(true)}
+function vProg(){const p=$("vprog");p.innerHTML=V.scenes.map((s,j)=>`<button type="button" class="${j<V.s?"done":j===V.s?"on":""}" data-vs="${j}" aria-label="Scene ${j+1}"><i></i></button>`).join("");p.querySelectorAll("[data-vs]").forEach(b=>b.onclick=()=>{V.s=+b.dataset.vs;V.playing?vPlayScene():vShow(false)})}
+function vCtl(){$("vplay").innerHTML=V.playing?"&#10074;&#10074; Pause":(V.s===V.scenes.length-1&&!V.fresh?"&#8635; Replay":"&#9654; Play");$("vmute").innerHTML=V.mute?"&#128263; Voice off":"&#128266; Voice on";$("vspeed").textContent=V.speed+"×";$("vtime").textContent=`Scene ${V.s+1} of ${V.scenes.length}`}
+function vShow(overlay){
+  const sc=V.scenes[V.s],st_=$("vstage");
+  st_.className="vstage k-"+sc.kind;st_.innerHTML=sc.html()+(overlay?`<button class="vbig" type="button" id="vbig" aria-label="Play video">&#9654;</button>`:"");
+  if(sc.kind==="code"&&!V.playing)st_.querySelector(".vtype").textContent=sc.type;
+  const b=$("vbig");if(b)b.onclick=vToggle;
+  st_.querySelectorAll("[data-vgo]").forEach(x=>x.onclick=()=>{if(x.dataset.vgo==="1"){paneSet("con");const sc2=V.scenes[V.scenes.length-1];if(sc2.runnable){const ta=$("rsrc");ta.value=L[V.i].learn.code;ta.oninput();$("rrun").click()}$("rsrc").focus({preventScroll:true})}else{V.s=0;V.playing=true;vPlayScene()}});
+  vProg();vCtl();
+}
+function vPlayScene(){
+  vClear();const tok=V.token,sc=V.scenes[V.s];
+  vShow(false);const stage=$("vstage");
+  const t0=Date.now(),min=sc.kind==="code"?Math.max(2500,sc.type.length*38)/V.speed:sc.kind==="title"?1800/V.speed:1200;
+  if(sc.kind==="code"){const pre=stage.querySelector(".vtype"),txt=sc.type,step=Math.max(8,(min-400)/txt.length);let n=0;const tick=()=>{if(tok!==V.token)return;n++;pre.textContent=txt.slice(0,n);if(n<txt.length)V.timers.push(setTimeout(tick,step))};tick()}
+  const done=()=>{if(tok!==V.token)return;const wait=Math.max(0,min-(Date.now()-t0))+500/V.speed;V.timers.push(setTimeout(()=>{if(tok!==V.token)return;if(V.s<V.scenes.length-1){V.s++;vPlayScene()}else{V.playing=false;V.fresh=false;vCtl()}},wait))};
+  let j=0;
+  const line=()=>{
+    if(tok!==V.token)return;
+    if(j>=sc.lines.length)return done();
+    stage.querySelectorAll("[data-l]").forEach(e=>e.classList.toggle("now",+e.dataset.l===j));
+    const text=sc.lines[j],words=text.split(/\s+/).length,est=Math.max(1400,words*400)/V.speed;
+    let ended=false;const next=()=>{if(ended||tok!==V.token)return;ended=true;j++;line()};
+    if(TTS&&!V.mute){const u=new SpeechSynthesisUtterance(speakable(text));if(V.voice)u.voice=V.voice;u.rate=V.speed;u.onend=next;u.onerror=next;TTS.speak(u);V.timers.push(setTimeout(next,est*2.2+4000))}
+    else V.timers.push(setTimeout(next,est));
+  };
+  line();
+}
+function vToggle(){
+  if(V.playing){V.playing=false;vClear();vShow(false);return}
+  if(V.s===V.scenes.length-1&&!V.fresh)V.s=0;
+  V.playing=true;V.fresh=false;vPlayScene();
+}
+function paneSet(p){
+  const vid=p==="vid";$("paneVid").hidden=!vid;$("paneCon").hidden=vid;
+  $("tVid").setAttribute("aria-selected",vid);$("tCon").setAttribute("aria-selected",!vid);
+  if(!vid&&V.playing){V.playing=false;vClear();vShow(false)}
+  try{localStorage.setItem(PK,p)}catch(e){}
+}
+function videoInit(){
+  $("tVid").onclick=()=>paneSet("vid");$("tCon").onclick=()=>paneSet("con");
+  $("vplay").onclick=vToggle;
+  $("vprev").onclick=()=>{if(V.s>0){V.s--;V.playing?vPlayScene():vShow(false)}};
+  $("vnext").onclick=()=>{if(V.s<V.scenes.length-1){V.s++;V.playing?vPlayScene():vShow(false)}};
+  $("vmute").onclick=()=>{V.mute=!V.mute;vSave();if(V.playing)vPlayScene();else vCtl()};
+  $("vspeed").onclick=()=>{V.speed=V.speed===1?1.25:V.speed===1.25?1.5:1;vSave();if(V.playing)vPlayScene();else vCtl()};
+  if(!TTS){V.mute=true;$("vmute").disabled=true;$("vmute").title="Your browser has no voice; captions only"}
+  let p="vid";try{p=localStorage.getItem(PK)||"vid"}catch(e){}
+  V.fresh=true;vLoad(st.lv);paneSet(p);
+}
+
+videoInit();
 window.claude?.hot?.snapshot?.(()=>({st}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
