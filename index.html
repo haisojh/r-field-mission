@@ -203,6 +203,57 @@ td.na{color:var(--coral);font-weight:600}
 .vctl .mini{margin-left:auto}
 .vid .note{margin-top:10px}
 .redit,.vtype,.vout,.con,.ed{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.vstage.k-vis{justify-content:space-between;gap:10px;aspect-ratio:16/11}
+.vvis{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.vvis>*{flex:none}
+.vvis>.vsvg,.vvis>.vcmp,.vvis>.vcode{flex:0 1 auto}
+.vsub{margin:0;font-size:clamp(13px,1.25vw,15.5px);line-height:1.5;text-align:center;background:#0b1020cc;border-radius:10px;padding:8px 12px}
+.vsub [data-l]{color:#8f9cc0;transition:color .3s}.vsub [data-l].now{color:#fff}
+.vtb{border-collapse:collapse;font:12.5px/1.35 "JetBrains Mono",monospace;color:#d7e2ff;background:#0b1020;border-radius:10px;overflow:hidden}
+.vtb caption{caption-side:top;color:var(--lime);font:700 12px Lexend,sans-serif;padding:0 0 4px}
+.vtb th{background:#ffffff14;color:#fff;font-weight:700;padding:4px 10px;text-align:left}
+.vtb td{padding:3px 10px;border-top:1px solid #ffffff12}
+.vtb .vnew{background:#b8f23a1f;color:var(--lime)}
+.vtb tr.hi td{background:#ffc93c2e;color:#fff}
+.vtb tr.out td{opacity:.28;text-decoration:line-through}
+.vtb tr.g td:first-child{box-shadow:inset 5px 0 0 var(--g);padding-left:14px}
+.vtb tbody tr{animation:vrow .4s ease both}
+.vtb tbody tr:nth-child(2){animation-delay:.05s}.vtb tbody tr:nth-child(3){animation-delay:.1s}.vtb tbody tr:nth-child(4){animation-delay:.15s}.vtb tbody tr:nth-child(5){animation-delay:.2s}.vtb tbody tr:nth-child(6){animation-delay:.25s}.vtb tbody tr:nth-child(7){animation-delay:.3s}.vtb tbody tr:nth-child(8){animation-delay:.35s}
+@keyframes vrow{from{opacity:0;transform:translateX(-8px)}}
+.vtb tr.out{animation:none}
+.vna{color:#ff8a7a;font-style:italic}
+.vsvg{width:100%;max-width:440px;height:auto;display:block}
+.vsvg .gl{stroke:#ffffff1c}.vsvg .ax{fill:#aab6d3;font:11px Lexend,sans-serif}.vsvg .val{fill:#fff;font:700 12px Lexend,sans-serif}.vsvg .lgd{font:700 12px Lexend,sans-serif}
+.vsvg .vbarr{transform-box:fill-box;transform-origin:bottom;animation:vgrow .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes vgrow{from{transform:scaleY(0)}}
+.vsvg .tgt{stroke:#fff;stroke-width:2;stroke-dasharray:6 5}.vsvg .tgtl{fill:#fff;font:700 11px Lexend,sans-serif}
+.vsvg .ci line{stroke:#fff;stroke-width:2}
+.vsvg .vln{stroke-dasharray:600;animation:vdraw 1.2s ease both}.vsvg .vln[stroke-dasharray="7 6"]{animation:none}
+@keyframes vdraw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+.vsvg .gap{stroke:#ff8a7a;stroke-width:3}
+.vdag .nd rect{fill:#1d2a4d;stroke:#7d8bb0}.vdag .nd text{fill:#fff;font:700 13px Lexend,sans-serif}
+.vdag .nd.hot rect{fill:#4a3a10;stroke:#ffc93c}.vdag .ar{stroke:#d7e2ff;stroke-width:2.5}.vdag .ar.hot{stroke:#ffc93c}.vdag .ar.dsh{stroke-dasharray:6 6;opacity:.6}
+.vboxes{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.vbx{min-width:120px;background:#0b1020;border:2px solid #7d8bb0;border-radius:12px;padding:10px 16px;text-align:center;animation:vin .45s ease both}
+.vbx .vbn{display:block;font:12px "JetBrains Mono",monospace;color:#aab6d3}.vbx b{display:block;font:700 26px "JetBrains Mono",monospace;color:#fff}.vbx small{color:#aab6d3}
+.vbx.new{border-color:var(--lime)}.vbx.warn{border-color:#ff8a7a}.vbx.warn small{color:#ff8a7a}
+.vvec{text-align:center}.vvl{display:block;font:12px "JetBrains Mono",monospace;color:#aab6d3;margin-bottom:6px}
+.vcells{display:inline-flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.vcells span{min-width:38px;padding:8px 6px;border-radius:8px;background:#0b1020;border:1px solid #ffffff2a;font:700 16px "JetBrains Mono",monospace;animation:vin .4s ease both}
+.vcells .hi{background:#b8f23a33;border-color:var(--lime)}.vcells .na{background:#ff8a7a2a;border-color:#ff8a7a;color:#ffb3a8}.vcells .out{opacity:.25;text-decoration:line-through}
+.vres{margin-top:12px;font:700 20px Lexend,sans-serif;color:var(--lime);animation:vin .5s .4s ease both}
+.vflow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}
+.vstep{padding:10px 14px;border-radius:12px;background:#0b1020;border:1px solid #ffffff2a;color:#aab6d3;font-weight:700;font-size:14px}
+.vstep.done{color:#d7e2ff;border-color:#7d8bb0}.vstep.on{background:var(--lime);color:#121826;border-color:var(--lime);transform:scale(1.06)}
+.varr{color:#7d8bb0;font-size:22px}
+.vsrc{margin:0;padding:12px 14px;font:13px/1.6 "JetBrains Mono",monospace;white-space:pre;color:#d7e2ff;overflow:auto}
+.vsrc .hl{background:#b8f23a26;color:#fff;box-shadow:-14px 0 0 #b8f23a26,14px 0 0 #b8f23a26}
+.vcmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.vcol{background:#0b1020;border-radius:12px;padding:12px 14px;border-top:4px solid #7d8bb0;animation:vin .45s ease both}
+.vcol:nth-child(2){animation-delay:.25s}.vcol.bad{border-color:#ff8a7a}.vcol.good{border-color:var(--lime)}.vcol.n{border-color:#3d70ea}
+.vcol h5{margin:0 0 6px;font-size:15px;color:#fff}.vcol ul{margin:0;padding-left:18px;color:#c4cfea;font-size:14px;line-height:1.5}
+.vbigt{text-align:center}.vbigt b{display:block;font:800 clamp(22px,3vw,34px)/1.15 Lexend,sans-serif;color:#fff}.vbigt span{display:block;margin-top:8px;color:var(--lime);font-weight:700}
+.vtwo{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap}
 .con{background:var(--ed);color:var(--edink);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.6;white-space:pre;overflow-x:auto;margin:0;min-height:100px}
 .cheat{display:grid;gap:6px;margin:0;padding:0;list-style:none;max-height:420px;overflow:auto}
 .cheat li{display:flex;gap:10px;align-items:baseline;font-size:15px;flex-wrap:wrap}
@@ -1651,19 +1702,250 @@ function pickVoice(){if(!TTS)return;const vs=TTS.getVoices();V.voice=vs.find(v=>
 if(TTS){pickVoice();TTS.onvoiceschanged=pickVoice}
 function speakable(t){return t.replace(/<-/g," arrow ").replace(/%>%|\|>/g," pipe ").replace(/==/g," equals ").replace(/!=/g," is not ").replace(/>=/g," at least ").replace(/<=/g," at most ").replace(/\$/g," dollar ").replace(/([A-Za-z])_([A-Za-z])/g,"$1 $2").replace(/\(\)/g,"").replace(/[`#~]/g," ").replace(/\s+/g," ").trim()}
 const sentences=t=>(t.match(/[^.!?]+[.!?]+["')]*|[^.!?]+$/g)||[t]).map(x=>x.trim()).filter(Boolean);
+
+/* ---------- video visuals ---------- */
+const VC={Kenya:"#3d70ea",Ghana:"#ffc93c",Uganda:"#b8f23a"},CLC={K01:"#3d70ea",K02:"#9fb8ff",G01:"#ffc93c",G02:"#ff8a7a",U01:"#b8f23a"};
+const vx=v=>v==null?'<span class="vna">NA</span>':esc(String(v));
+const DFC={id:0,country:1,clinic:2,age:3,got_net:4};
+function visTbl(o){
+  const cols=o.cols||["id","country","age","got_net"],ord=o.order||o.ids||[1,2,3,4,5,6,7,8];
+  const add=o.add;
+  return `<table class="vtb"><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join("")}${add?`<th class="vnew">${esc(add[0])}</th>`:""}</tr></thead><tbody>${ord.map(id=>{const r=DF[id-1];const cl=[(o.hi||[]).includes(id)?"hi":"",(o.out||[]).includes(id)?"out":"",o.grp?"g":""].join(" ");
+    return `<tr class="${cl}" ${o.grp?`style="--g:${o.grp==="clinic"?CLC[r[2]]:VC[r[1]]}"`:""}>${cols.map(c=>`<td>${vx(r[DFC[c]])}</td>`).join("")}${add?`<td class="vnew">${vx(add[1][id-1])}</td>`:""}</tr>`}).join("")}</tbody></table>`;
+}
+function visGrid(head,rows,o={}){
+  return `<table class="vtb">${o.cap?`<caption>${esc(o.cap)}</caption>`:""}<thead><tr>${head.map((h,j)=>`<th class="${o.newc===j?"vnew":""}">${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((r,i)=>`<tr class="${(o.hi||[]).includes(i)?"hi":""}${(o.out||[]).includes(i)?" out":""}">${r.map((c,j)=>`<td class="${o.newc===j?"vnew":""}">${c===null?'<span class="vna">NA</span>':esc(String(c))}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+function visBars(d,o={}){
+  const W=400,H=210,pl=36,pb=30,pt=14,max=o.max||1,min=o.min||0,n=d.length,bw=(W-pl-10)/n,sc=v=>pt+(H-pt-pb)*(1-(v-min)/(max-min));
+  let s=`<svg viewBox="0 0 ${W} ${H}" class="vsvg" role="img">`;
+  [0,0.5,1].forEach(f=>{const v=min+(max-min)*f,y=sc(v);s+=`<line x1="${pl}" x2="${W-6}" y1="${y}" y2="${y}" class="gl"/><text x="${pl-6}" y="${y+4}" class="ax" text-anchor="end">${o.pct===false?Number(v.toFixed(2)):Math.round(v*100)+"%"}</text>`});
+  d.forEach((b,i)=>{const x=pl+i*bw+bw*0.18,w=bw*0.64,y=sc(Math.max(b[1],min)),h=sc(min)-y;
+    s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${b[2]||"#3d70ea"}" class="vbarr" style="animation-delay:${i*0.12}s"/>`;
+    if(!o.nolab)s+=`<text x="${x+w/2}" y="${y-5}" class="val" text-anchor="middle">${o.pct===false?b[1]:Math.round(b[1]*100)+"%"}</text>`;
+    s+=`<text x="${x+w/2}" y="${H-10}" class="ax" text-anchor="middle">${esc(b[0])}</text>`;
+    if(o.ci&&o.ci[i]){const[lo,hi]=o.ci[i],cx=x+w/2;s+=`<g class="ci"><line x1="${cx}" x2="${cx}" y1="${sc(lo)}" y2="${sc(hi)}"/><line x1="${cx-8}" x2="${cx+8}" y1="${sc(lo)}" y2="${sc(lo)}"/><line x1="${cx-8}" x2="${cx+8}" y1="${sc(hi)}" y2="${sc(hi)}"/></g>`}});
+  if(o.target!=null){const y=sc(o.target);s+=`<line x1="${pl}" x2="${W-6}" y1="${y}" y2="${y}" class="tgt"/><text x="${W-8}" y="${y-5}" class="tgtl" text-anchor="end">target ${Math.round(o.target*100)}%</text>`}
+  return s+"</svg>";
+}
+function visLines(o){
+  const W=400,H=210,pl=40,pr=60,pb=28,pt=30,sx=i=>pl+(W-pl-pr)*(o.x.length===1?0.5:i/(o.x.length-1)),sy=v=>pt+(H-pt-pb)*(1-(v-o.ymin)/(o.ymax-o.ymin));
+  let s=`<svg viewBox="0 0 ${W} ${H}" class="vsvg" role="img">`;
+  [o.ymin,(o.ymin+o.ymax)/2,o.ymax].forEach(v=>{s+=`<line x1="${pl}" x2="${W-pr}" y1="${sy(v)}" y2="${sy(v)}" class="gl"/><text x="${pl-6}" y="${sy(v)+4}" class="ax" text-anchor="end">${Math.round(v*100)}%</text>`});
+  o.x.forEach((l,i)=>{s+=`<text x="${sx(i)}" y="${H-8}" class="ax" text-anchor="middle">${esc(l)}</text>`});
+  o.s.forEach(se=>{const pts=se.p.map((v,i)=>`${sx(i)},${sy(v)}`).join(" ");s+=`<polyline points="${pts}" fill="none" stroke="${se.c}" stroke-width="3.5" ${se.dash?'stroke-dasharray="7 6"':""} class="vln"/>`;const L=se.p.length-1;se.p.forEach((v,i)=>{s+=`<circle cx="${sx(i)}" cy="${sy(v)}" r="5" fill="${se.c}"/>`;if(se.lab!==false&&i===L)s+=`<text x="${sx(i)+9}" y="${sy(v)+4}" class="val">${Math.round(v*100)}%</text>`})});
+  let lx=pl;o.s.forEach(se=>{s+=`<rect x="${lx}" y="6" width="12" height="12" rx="3" fill="${se.c}"/><text x="${lx+17}" y="16" class="lgd" fill="${se.c}">${esc(se.n)}</text>`;lx+=se.n.length*7.2+34});
+  if(o.gap){const[i,a,b]=o.gap;s+=`<line x1="${sx(i)+24}" x2="${sx(i)+24}" y1="${sy(a)}" y2="${sy(b)}" class="gap"/>`}
+  return s+"</svg>";
+}
+function visDag(a,b,c,o={}){
+  return `<svg viewBox="0 0 400 200" class="vsvg vdag" role="img"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#d7e2ff"/></marker></defs>
+  <line x1="170" y1="52" x2="95" y2="132" class="ar ${o.hi?"hot":""}" marker-end="url(#ah)"/><line x1="230" y1="52" x2="305" y2="132" class="ar ${o.hi?"hot":""}" marker-end="url(#ah)"/><line x1="130" y1="160" x2="262" y2="160" class="ar ${o.dash?"dsh":""}" marker-end="url(#ah)"/>
+  <g class="nd ${o.hi?"hot":""}"><rect x="125" y="14" width="150" height="40" rx="10"/><text x="200" y="39" text-anchor="middle">${esc(a)}</text></g>
+  <g class="nd"><rect x="10" y="140" width="125" height="40" rx="10"/><text x="72" y="165" text-anchor="middle">${esc(b)}</text></g>
+  <g class="nd"><rect x="265" y="140" width="125" height="40" rx="10"/><text x="327" y="165" text-anchor="middle">${esc(c)}</text></g></svg>`;
+}
+function visBox(items){return `<div class="vboxes">${items.map(b=>`<div class="vbx ${b[3]||""}"><span class="vbn">${esc(b[0])}</span><b>${esc(b[1])}</b>${b[2]?`<small>${esc(b[2])}</small>`:""}</div>`).join("")}</div>`}
+function visVec(vals,o={}){return `<div class="vvec">${o.label?`<span class="vvl">${esc(o.label)}</span>`:""}<div class="vcells">${vals.map((v,i)=>`<span class="${(o.hi||[]).includes(i)?"hi":""}${(o.na||[]).includes(i)?" na":""}${(o.out||[]).includes(i)?" out":""}">${v===null?"NA":esc(String(v))}</span>`).join("")}</div>${o.result?`<div class="vres">${esc(o.result)}</div>`:""}</div>`}
+function visFlow(items,act){return `<div class="vflow">${items.map((t,i)=>`${i?'<span class="varr">→</span>':""}<span class="vstep ${i===act?"on":i<act?"done":""}">${esc(t)}</span>`).join("")}</div>`}
+function visCode(code,o={}){return `<div class="vcode"><div class="vbar"><i></i><i></i><i></i><span>${o.out?"script.R → console":"script.R"}</span></div><pre class="vsrc">${code.split("\n").map((l,i)=>`<span class="${o.hi===i?"hl":""}">${esc(l)||" "}</span>`).join("\n")}</pre>${o.out?`<pre class="vout">${esc(o.out)}</pre>`:""}</div>`}
+function visCmp(a,b,o={}){const col=(x,cls,ic)=>`<div class="vcol ${cls}"><h5>${ic} ${esc(x[0])}</h5><ul>${x[1].map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`;return `<div class="vcmp">${col(a,o.neutral?"n":"bad",o.neutral?"":"✗")}${col(b,o.neutral?"n":"good",o.neutral?"":"✓")}</div>`}
+function visBig(t,sub){return `<div class="vbigt"><b>${esc(t)}</b>${sub?`<span>${esc(sub)}</span>`:""}</div>`}
+function visTwo(a,b){return `<div class="vtwo"><div>${a}</div><span class="varr">→</span><div>${b}</div></div>`}
+function VIS(v){
+  const[k,...a]=v;
+  switch(k){case"tbl":return visTbl(a[0]||{});case"grid":return visGrid(a[0],a[1],a[2]);case"bars":return visBars(a[0],a[1]);case"lines":return visLines(a[0]);case"dag":return visDag(a[0],a[1],a[2],a[3]);
+  case"box":return visBox(a[0]);case"vec":return visVec(a[0],a[1]);case"flow":return visFlow(a[0],a[1]);case"code":return visCode(a[0],a[1]);case"cmp":return visCmp(a[0],a[1],a[2]);case"big":return visBig(a[0],a[1]);case"two":return visTwo(VIS(a[0]),VIS(a[1]));}
+  return"";
+}
+
+/* ---------- explainer scripts: how each concept works (new material, not the notes) ---------- */
+const AG=[24,31,19,27,null,35,22,29],GN=[1,1,1,1,1,0,0,1],K="#3d70ea",Y="#ffc93c",G2="#b8f23a",R2="#ff8a7a",GR="#7d8bb0";
+const VIDS={
+rstudio:[
+ [["flow",["Script: the recipe","Console: the kitchen","Environment: the pantry"],0],"Think of RStudio as three rooms. The script is where you write the recipe and save it. Nothing happens there until you send a line to R."],
+ [["code","coverage <- 0.74\ncoverage * 100",{hi:0,out:"> coverage <- 0.74"}],"When you press Ctrl+Enter, RStudio copies the current line to the console, R runs it, and the cursor moves to the next line. You can walk through a script one line at a time."],
+ [["box",[["coverage","0.74","in the Environment pane"]]],"Anything you name with the arrow appears in the Environment pane. That's R's memory for this session, and it empties when you restart R."],
+ [["cmp",["Typed in the console",["lost when you close RStudio","nobody can rerun it"]],["Written in a script",["saved and rerunnable","same numbers every time"]]],"That's why analysts work in scripts. The console forgets; the script remembers every step, so anyone can rerun your analysis and get exactly the same numbers."]],
+assign:[
+ [["box",[["coverage","0.74"]]],"When R reads coverage, arrow, 0.74, it works out the right-hand side first, then puts the result in a box with that name."],
+ [["box",[["coverage","0.74"],["pct","74","= coverage * 100","new"]]],"One box can fill another. pct gets coverage times 100: R looks inside coverage, multiplies, and stores 74 in a new box."],
+ [["box",[["coverage","0.80","changed from 0.74","new"],["pct","74","still the old value!","warn"]]],"Here's the catch. If coverage later changes to 0.80, pct does not update itself. It still holds 74, because R copied the value at the moment that line ran."],
+ [["big","Rerun from the top","whenever an input changes"],"So when an input changes, rerun the script from the top. That keeps every box consistent with the latest data."]],
+vector:[
+ [["vec",GN,{label:"got_net"}],"Here is got net for all eight women. A one means she received a net; a zero means she didn't."],
+ [["vec",GN,{label:"got_net",hi:[0,1,2,3,4,7],result:"sum = 6"}],"Adding them up simply counts the ones, because zeros add nothing. Six women got a net."],
+ [["vec",GN,{label:"got_net",hi:[0,1,2,3,4,7],result:"6 ÷ 8 = 0.75"}],"The mean divides that count by the number of women: six out of eight, which is 0.75."],
+ [["bars",[["Got a net",0.75,G2],["Didn't",0.25,R2]]],"So the average of a zero-one variable is a proportion. Coverage, attendance and pass rates are all just means of zeros and ones."]],
+types:[
+ [["grid",["value","type","can do maths?"],[["0.74","numeric","yes"],["\"Kenya\"","character","no"],["TRUE","logical","yes: TRUE counts as 1"]]],"Every value in R has a type, and the type decides what R will let you do with it."],
+ [["code",'x <- c(1, "no", 0)\nclass(x)',{out:'[1] "character"'}],"A vector can hold only one type. Mix them and R converts everything to the most flexible type, usually text. One stray word turns a whole column into text."],
+ [["vec",['"1"','"0"','"1"'],{label:"got (as text)",result:"mean() → NA with a warning"}],"Once numbers are stored as text, mean can't add them up. This often happens when an Excel column has a single word like 'missing' typed into it."],
+ [["code",'as.numeric(c("1", "0", "no"))',{out:"[1]  1  0 NA\nWarning: NAs introduced by coercion"}],"as numeric converts text back to numbers, and anything that isn't a number becomes NA. Always count how many NAs the conversion created."]],
+func:[
+ [["flow",["arguments go in","the function works","a result comes out"],1],"A function is a machine. Values go in, it does one job, and a result comes out."],
+ [["code","round(26.714, digits = 1)",{out:"[1] 26.7"}],"Arguments are matched by position or by name. 26.714 comes first, so it's the number to round. digits is named, so R knows exactly which setting you mean."],
+ [["code","round(26.714)",{out:"[1] 27"}],"Most arguments have a default. Leave digits out and round uses zero, giving 27. Defaults are why short calls still work."],
+ [["code","round(mean(df$age, na.rm = TRUE), 1)",{out:"[1] 26.7"}],"Calls can be nested. R runs the innermost one first, mean, then passes its result outwards to round, like machines in a chain."],
+ [["big","?round","opens the help page"],"When you're unsure what a function expects, type a question mark and its name. The help page lists every argument and its default."]],
+pkg:[
+ [["flow",["CRAN: the shop","your computer","this R session"],0],"Packages live in three places. CRAN is the online shop where thousands of free packages are published."],
+ [["flow",["CRAN: the shop","your computer","this R session"],1],"install packages downloads one onto your computer, once. It's like buying a toolbox and putting it in the cupboard."],
+ [["flow",["CRAN: the shop","your computer","this R session"],2],"library takes the toolbox out of the cupboard for this session only. Restart R and it's back in the cupboard, which is why scripts start with library lines."],
+ [["code","library(dplyr)",{out:"The following objects are masked from 'package:stats':\n    filter, lag"}],"Two packages can have functions with the same name. The one loaded last wins, and R warns you that it's masking the other."],
+ [["code","dplyr::filter(df, age > 25)",{}],"To be explicit, write the package name, two colons, then the function. That always calls the version you mean."]],
+read:[
+ [["flow",["R4_GUK.dta on disk","read_dta()","r4 in R's memory"],1],"Reading a file copies it from your disk into R's memory as a data frame. The file itself never changes, however much you clean the copy."],
+ [["cmp",["Full path",["C:/Users/pc/Documents/...","breaks on another computer"]],["Path inside the project",["data/R4_GUK.dta","works wherever the folder goes"]]],"The path tells R where to look. Inside an RStudio project, paths start from the project folder, so the same script works on any computer that has the folder."],
+ [["grid",["got_net_vis1","label in Stata"],[["1","Yes"],["0","No"]]],"Stata files carry value labels, such as one meaning yes. haven keeps them, and as factor turns the codes into readable categories for tables."],
+ [["big","Raw data is read-only","clean a copy, never the original"],"Treat the raw file as read-only. All cleaning happens in the script, so you can always trace a number back to the original data."]],
+dim:[
+ [["tbl",{}],"A data frame is a grid. Each row is one observation, and each column is one variable."],
+ [["big","8 × 5","rows first, then columns"],"dim returns rows first, then columns. Our practice table is eight women by five variables."],
+ [["big","1 row = 1 woman","the unit of analysis"],"The key question is what one row stands for. Here it's one woman. In another file it might be one clinic or one visit, and that changes what a count means."],
+ [["cmp",["Expected (README)",["3,271 women"]],["Loaded",["3,100 rows?","find out why first"]],{neutral:true}],"Always compare the row count with the documentation. If rows are missing, every percentage you calculate could be wrong."]],
+head:[
+ [["tbl",{ids:[1,2,3]}],"head shows only the first rows. That's enough to see the columns and their values without printing thousands of lines."],
+ [["tbl",{hi:[5]}],"But problems often hide further down. Row five has a missing age that a quick look at the first three rows would never reveal."],
+ [["code","summary(df$age)",{out:"   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA's \n  19.00   23.00   27.00   26.71   30.00   35.00       1 "}],"So pair head with summary. summary scans the whole column: the range, the middle, and how many values are missing."],
+ [["big","Look before you calculate"],"A one-minute look catches wrong types, odd codes and missing values before they reach your report."]],
+na:[
+ [["vec",AG,{label:"age",na:[4]}],"NA means R doesn't know the value. It isn't zero, and it isn't blank: it's unknown."],
+ [["vec",AG,{label:"age",na:[4],result:"sum(age) = NA"}],"If one number in a sum is unknown, the total is unknown too. R returns NA rather than guess."],
+ [["cmp",["Treat NA as 0",["mean = 23.4","as if woman 5 were a baby"]],["Leave NA out",["mean = 26.7 from 7 women","honest"]]],"Replacing NA with zero would drag the average down to 23.4. Missing values must never become zeros by accident."],
+ [["code","NA == NA",{out:"[1] NA"}],"Even NA compared with NA is NA, because two unknowns may or may not be equal. That's why we test for missing values with is na, never with equals."]],
+narm:[
+ [["vec",AG,{label:"age",out:[4]}],"na rm equals TRUE tells the function to set the missing values aside before it calculates."],
+ [["big","26.7 years, n = 7","not 8: the denominator changed"],"The mean is now based on seven women, not eight. Because the denominator changed, you should always report it."],
+ [["vec",["F","F","F","F","T","F","F","F"],{label:"is.na(age)",hi:[4],result:"sum = 1 missing"}],"is na marks each value TRUE or FALSE. TRUE counts as one, so summing it counts the missing values."],
+ [["cmp",["Many missing",["ask why","results may be biased"]],["Few missing",["usually fine","still report n"]],{neutral:true}],"If many values are missing, ask why. If women with missing ages differ from the rest, dropping them can bias the result."]],
+filter:[
+ [["tbl",{add:["age > 25 ?",["FALSE","TRUE","FALSE","TRUE",null,"TRUE","FALSE","TRUE"]]}],"filter asks a yes-or-no question of every row. For age greater than 25, each woman gets TRUE, FALSE, or NA if her age is missing."],
+ [["tbl",{add:["age > 25 ?",["FALSE","TRUE","FALSE","TRUE",null,"TRUE","FALSE","TRUE"]],out:[1,3,5,7]}],"Only rows that answer TRUE are kept. FALSE rows are dropped, and so are NA rows, which is easy to miss."],
+ [["tbl",{ids:[2,4,6,8]}],"Four women remain. filter never changes any values: it only chooses which rows to keep."],
+ [["cmp",["filter()",["chooses rows"]],["select()",["chooses columns"]],{neutral:true}],"A simple way to remember: filter picks rows, select picks columns."]],
+mutate:[
+ [["tbl",{}],"mutate adds a column by applying one calculation to every row at once."],
+ [["tbl",{add:["teen",["FALSE","FALSE","TRUE","FALSE",null,"FALSE","FALSE","FALSE"]]}],"For teen equals age less than 20, R checks all eight ages in one go and writes the answer beside each woman. Woman five gets NA."],
+ [["big","No loop needed","R works on the whole column: vectorised"],"You don't write a loop: arithmetic and comparisons work on the whole column. That's what vectorised means, and it's why R code is short."],
+ [["code","df %>% mutate(teen = age < 20)   # shows a copy\ndf <- df %>% mutate(teen = age < 20)   # saves it",{hi:1}],"mutate returns a new table. Nothing is saved until you assign the result back with the arrow. Reuse an existing name and that column is replaced."]],
+casewhen:[
+ [["flow",["age < 20 → teen","age < 30 → 20s","TRUE → 30+"],0],"case when works like a sorting desk. Rules are checked from top to bottom."],
+ [["tbl",{cols:["id","age"],add:["group",["20s","30+","teen","20s","30+","30+","20s","20s"]],hi:[3]}],"Each woman goes to the first rule that's TRUE for her. The 19-year-old matches the first rule, so she's a teen, even though she's also under 30."],
+ [["cmp",["age < 30 first",["19 → \"20s\"","wrong group"]],["age < 20 first",["19 → \"teen\"","correct"]]],"So the order of rules matters. Put the narrowest rule first."],
+ [["tbl",{cols:["id","age"],add:["group",["20s","30+","teen","20s","30+","30+","20s","20s"]],hi:[5]}],"Watch the catch-all. TRUE tilde 30-plus also catches woman five, whose age is missing. Add an is na rule first if missing should stay missing."]],
+factor:[
+ [["grid",["age_group","n"],[["20-29","4"],["30+","2"],["Under 20","1"]],{cap:"text: sorted A to Z"}],"R sorts text alphabetically, so Under 20 lands at the bottom of tables and charts. That reads oddly."],
+ [["grid",["age_group","n"],[["Under 20","1"],["20-29","4"],["30+","2"]],{cap:"factor: your order"}],"A factor stores categories with a fixed order, called levels. Set the order once and every table and chart follows it."],
+ [["bars",[["Under 20",1,G2],["20-29",4,K],["30+",2,Y]],{max:4,pct:false}],"Now the bars run from young to old, the way a reader expects."],
+ [["big","Typos become NA","\"under 20\" ≠ \"Under 20\""],"Any value that isn't one of the levels becomes NA. A small typo silently disappears, so count before and after."]],
+join:[
+ [["two",["grid",["id","clinic"],[["1","K01"],["3","K02"],["4","G01"]]],["grid",["clinic","type"],[["K01","public"],["G01","public"]]]],"A join matches rows in two tables using a shared key column. Here the key is clinic."],
+ [["grid",["id","clinic","type"],[["1","K01","public"],["3","K02",null],["4","G01","public"]],{newc:2,hi:[1]}],"left join keeps every woman and copies the clinic's details wherever the key matches. Clinic K02 isn't in the second table, so woman three gets NA."],
+ [["two",["grid",["clinic","type"],[["K01","public"],["K01","private"]],{hi:[0,1],cap:"K01 listed twice"}],["grid",["id","clinic"],[["1","K01"],["1","K01"],["2","K01"],["2","K01"]],{cap:"women duplicated"}]],"Danger: if a key appears twice in the second table, each matching woman is copied twice."],
+ [["big","Check nrow before and after","a left join should not add rows"],"So check the number of rows before and after every join. If it grew, the key isn't unique."]],
+pivot:[
+ [["grid",["id","visit1","visit2"],[["1","1","1"],["2","0","1"]],{cap:"wide: 2 rows"}],"Wide data has one row per woman and one column for each visit."],
+ [["grid",["id","visit","got_net"],[["1","visit1","1"],["1","visit2","1"],["2","visit1","0"],["2","visit2","1"]],{cap:"long: 4 rows",newc:1}],"pivot longer stacks those columns. The old column names become values in a new visit column, and the cells go into got net."],
+ [["big","2 × 2 = 4 rows","same information, new shape"],"The table gets taller but holds exactly the same information: two women times two visits gives four rows."],
+ [["bars",[["visit1",0.5,Y],["visit2",1,G2]]],"Long data is what group by and ggplot expect. Coverage by visit is now one group by away."]],
+count:[
+ [["tbl",{cols:["id","country","got_net"],grp:true,order:[4,5,6,1,2,3,7,8]}],"count groups the rows by the values you name, then counts how many rows fall in each group."],
+ [["grid",["country","n"],[["Ghana","3"],["Kenya","3"],["Uganda","2"]]],"For country that gives three rows: Ghana three, Kenya three, Uganda two."],
+ [["grid",["country","got_net","n"],[["Ghana","0","1"],["Ghana","1","2"],["Kenya","1","3"],["Uganda","0","1"],["Uganda","1","1"]]],"Name two columns and you get every combination that exists: a cross-tab in long form."],
+ [["grid",["country","n","share"],[["Ghana","3","38%"],["Kenya","3","38%"],["Uganda","2","25%"]],{newc:2}],"Divide each count by the total to get shares. Counts say how many; shares let you compare groups of different sizes."]],
+pipeline:[
+ [["flow",["df","filter()","group_by()","summarise()"],1],"The pipe passes each result into the next step, so the code reads like a sentence: take df, then filter, then group, then summarise."],
+ [["tbl",{cols:["id","country","got_net"],grp:true,order:[4,5,6,1,2,3,7,8]}],"group by doesn't change the data you see. It attaches a label saying which rows belong together."],
+ [["grid",["country","coverage"],[["Ghana","0.67"],["Kenya","1.00"],["Uganda","0.50"]]],"summarise then collapses each group to one row. Eight women become three countries, each with the mean of got net."],
+ [["big","Group by the breakdown, summarise the measure"],"That's the pattern behind almost every indicator table: group by how you want it broken down, and summarise the measure."]],
+target:[
+ [["bars",[["Ghana",0.74,Y],["Kenya",0.9,K],["Uganda",0.63,G2]],{target:0.8}],"A target turns a number into a judgement. The dashed line is the 80 percent target."],
+ [["grid",["country","coverage","gap (points)"],[["Ghana","74%","-6"],["Kenya","90%","+10"],["Uganda","63%","-17"]],{newc:2}],"The gap is coverage minus the target. Kenya is ten points above; Uganda is seventeen points below."],
+ [["cmp",["Uganda vs target",["17 percentage points below"]],["Not the same as",["17% below","that would be 17 ÷ 80 = 21%"]],{neutral:true}],"Watch the wording. A 17-point gap is not a 17 percent gap. Percentage points compare two percentages directly."],
+ [["grid",["country","met_target"],[["Ghana","FALSE"],["Kenya","TRUE"],["Uganda","FALSE"]]],"A TRUE or FALSE flag makes it easy to colour a dashboard or count how many sites met the target."]],
+ci:[
+ [["bars",[["Ghana",0.74,Y]],{ci:[[0.71,0.77]]}],"A survey measures a sample, so another sample would give a slightly different number. The confidence interval shows the plausible range."],
+ [["bars",[["n = 30",0.74,R2],["n = 300",0.74,K]],{ci:[[0.58,0.9],[0.69,0.79]]}],"Its width depends mainly on sample size. Ten times more women makes the interval about three times narrower, because precision grows with the square root of n."],
+ [["code","p <- 0.74; n <- 771\nse <- sqrt(p * (1 - p) / n)\nc(p - 1.96 * se, p + 1.96 * se)",{out:"[1] 0.709 0.771"}],"For a proportion, the standard error is the square root of p times one minus p, over n. Plus or minus 1.96 standard errors gives the 95 percent interval."],
+ [["bars",[["Clinic A",0.7,Y],["Clinic B",0.76,K]],{ci:[[0.6,0.8],[0.66,0.86]]}],"When two intervals overlap a lot, be careful about claiming one group really did better."]],
+chart:[
+ [["flow",["data","aes(): column → axis","geom: shape","labs: words"],1],"ggplot builds a chart in layers, like clear sheets stacked on top of each other. First you map columns to the axes."],
+ [["bars",[["Ghana",0.74,K],["Kenya",0.9,K],["Uganda",0.63,K]],{nolab:true}],"Then a geom decides how to draw them. geom col makes bars whose heights come from your data."],
+ [["bars",[["Ghana",0.74,Y],["Kenya",0.9,K],["Uganda",0.63,G2]],{target:0.8}],"Each plus sign adds another layer: colours, a target line, labels, a title. You can change one layer without touching the others."],
+ [["cmp",["geom_col()",["heights from your data","use for coverage %"]],["geom_bar()",["counts the rows for you","use for frequencies"]],{neutral:true}],"geom col uses values you've calculated; geom bar counts rows itself. Mixing them up is the most common chart error."]],
+lm:[
+ [["bars",[["Control",0.75,GR],["Paid staff (P)",0.5,K]]],"With a yes-or-no treatment, a regression simply compares group averages."],
+ [["grid",["term","estimate"],[["(Intercept)","0.75"],["P","-0.25"]],{hi:[1]}],"The intercept is the control group's average, 0.75. The coefficient on P is the difference: treated clinics are 0.25 lower."],
+ [["code","lm(got_net ~ P + S + V, data = r4)",{}],"Add more treatments and each coefficient is the difference from control for that treatment, holding the others fixed."],
+ [["big","Random assignment → cause","not just correlation"],"Because clinics were assigned at random, that difference can be read as the effect of the treatment, not just a correlation."]],
+pval:[
+ [["big","Step 1: imagine no effect"],"A p-value starts by imagining that the treatment does nothing at all."],
+ [["bars",[["",0.04,GR],["",0.1,GR],["",0.22,R2],["",0.38,GR],["",0.5,GR],["",0.38,GR],["",0.22,GR],["",0.1,GR],["",0.04,GR]],{nolab:true,max:0.55}],"Then it asks: if that were true, how often would chance alone give a difference as big as the one we saw? The red bar marks our result among the chance results."],
+ [["big","p = 0.317","about 1 in 3 by chance alone"],"For paying staff, chance gives a gap that size about a third of the time. That's common, so chance is a perfectly good explanation."],
+ [["cmp",["p = 0.317 does NOT mean",["no effect was proven","31.7% chance it works"]],["It does mean",["the data can't tell","report the estimate and its interval"]]],"A large p-value isn't proof of no effect. It means the evidence is weak either way."]],
+cluster:[
+ [["tbl",{cols:["id","clinic","got_net"],grp:"clinic"}],"In the study, treatments were given to whole clinics. Women at the same clinic share the same staff, stock and distance."],
+ [["big","1,158 women ≠ 1,158 independent facts"],"So women at one clinic partly repeat the same information. The real amount of independent evidence is closer to the number of clinics."],
+ [["bars",[["Ordinary SE",0.03,R2],["Clustered SE",0.07,K]],{pct:false,max:0.08}],"Ordinary standard errors treat every woman as independent. That makes them too small, so results look more certain than they are."],
+ [["code","coeftest(model, vcov = vcovCL, cluster = ~staff_cluster)",{}],"Clustering by clinic keeps the estimates the same but grows the standard errors to an honest size."]],
+confound:[
+ [["dag","Clinic size","Clinic type","Coverage"],"A confounder is a third factor that affects both who gets the treatment and the outcome."],
+ [["bars",[["Public",0.766,K],["Private/religious",0.56,Y]]],"In Ghana, private and religious clinics had coverage about 21 points lower than public clinics."],
+ [["dag","Clinic size","Clinic type","Coverage",{hi:true,dash:true}],"But if busier clinics are more often public, size could explain part of that gap, rather than ownership itself."],
+ [["grid",["model","gap"],[["Raw comparison","-0.206"],["Controlling for size","-0.215"]],{hi:[1]}],"Adding the confounder as a control compares clinics of similar size. Here the gap barely moved, so size wasn't driving it."]],
+did:[
+ [["lines",{x:["Before","After"],ymin:0.5,ymax:0.85,s:[{n:"Treated",p:[0.6,0.78],c:G2}]}],"Difference-in-differences compares changes, not levels. Treated clinics went from 60 to 78 percent."],
+ [["lines",{x:["Before","After"],ymin:0.5,ymax:0.85,s:[{n:"Treated",p:[0.6,0.78],c:G2},{n:"Comparison",p:[0.62,0.68],c:Y}]}],"Comparison clinics also improved, from 62 to 68 percent, perhaps because of a national campaign."],
+ [["lines",{x:["Before","After"],ymin:0.5,ymax:0.85,s:[{n:"Treated",p:[0.6,0.78],c:G2},{n:"Comparison",p:[0.62,0.68],c:Y},{n:"Without programme",p:[0.6,0.66],c:"#d7e2ff",dash:true,lab:false}],gap:[1,0.66,0.78]}],"If treated clinics had followed the comparison trend, they'd have reached about 66 percent. The dashed line is our best guess of what would have happened anyway."],
+ [["big","18 − 6 = 12 points","the programme effect"],"So the effect is the treated change minus the comparison change: 18 minus 6, about 12 points. It relies on both groups having parallel trends."]],
+interact:[
+ [["bars",[["Older: control",0.78,GR],["Older: P",0.74,K],["Teen: control",0.77,GR],["Teen: P",0.66,Y]]],"An interaction asks whether a treatment works differently for different groups."],
+ [["grid",["term","estimate"],[["P","-0.042"],["teen","-0.014"],["P:teen","-0.066"]],{hi:[2]}],"With P times teen, the P coefficient is the effect for older women. P colon teen is how much the effect differs for teens."],
+ [["big","Teens: −0.042 + −0.066 ≈ −0.11","P + P:teen"],"Add them to get the effect for teens: about minus 0.11."],
+ [["big","p = 0.373","can't say the groups differ"],"But the interaction's p-value is 0.37, so we can't claim the difference is real. Subgroup differences need large samples."]],
+myfunc:[
+ [["cmp",["Copy and paste 3 times",["fix one, miss the others","easy to make errors"]],["Write one function",["fix it in one place","same method everywhere"]]],"When you copy and paste the same code three times, a fix in one copy is easily missed in the others."],
+ [["code","coverage_of <- function(data, var) {\n  mean(data[[var]], na.rm = TRUE)\n}",{hi:0}],"A function packages the steps once. The names in brackets are placeholders, filled in each time you call it."],
+ [["flow",["data, var","mean(...)","the last value is returned"],2],"Whatever the last line inside the curly braces produces is what the function hands back."],
+ [["code",'coverage_of(df, "got_net")',{out:"[1] 0.75"}],"Now one short call does the job. If the method changes, you update it in a single place."]],
+across:[
+ [["grid",["country","got_net_v1","got_net_v2","got_net_v3"],[["Ghana","1","1","0"],["Kenya","1","1","1"]]],"Survey data often has many similar indicators, such as a net at visit one, two and three."],
+ [["code",'summarise(across(starts_with("got_net"), mean))',{}],"across applies the same function to every column you select, all in one line."],
+ [["grid",["got_net_v1","got_net_v2","got_net_v3"],[["0.74","0.81","0.69"]]],"You get one summary column per indicator, keeping the original names, so nothing gets mixed up."],
+ [["big","Select by pattern","new columns are included automatically"],"Selecting by a pattern like starts with means indicators added later are picked up without changing your code."]],
+validate:[
+ [["flow",["load","checks","analysis","report"],1],"Quality checks sit between loading and analysis, like a security gate."],
+ [["code","stopifnot(\n  nrow(r4) == 3271,\n  all(r4$got_net_vis1 %in% c(0, 1, NA))\n)",{}],"stopifnot takes rules that must be TRUE. If they all pass, nothing happens and the script carries on."],
+ [["big","Error: nrow(r4) == 3271 is not TRUE","the script stops here"],"If one fails, the script stops loudly and names the rule that broke, before a wrong number can reach the report."],
+ [["cmp",["Silent problem",["wrong figure in the donor report","found months later"]],["Loud failure",["script stops today","fixed in minutes"]]],"A loud failure today is far cheaper than a quiet mistake in a report next month."]],
+export:[
+ [["flow",["R: clean and calculate","results.xlsx","Power BI: show"],1],"R and Power BI work best as a team. R does the cleaning and calculations; Power BI displays them."],
+ [["grid",["country","indicator","value"],[["Kenya","coverage","0.90"],["Kenya","leakage","0.09"],["Ghana","coverage","0.74"]]],"Export tidy tables: one row per unit, one column per variable, clear names and no merged cells."],
+ [["cmp",["Messy export",["title in row 1","totals mixed in","fixed by hand each time"]],["Tidy export",["headers in row 1","one fact per row","refreshes cleanly"]]],"Messy exports force manual fixes in Power BI every time the data changes."],
+ [["big","Same file name → Refresh","rerun R, then refresh Power BI"],"Save to the same file name each time. When you rerun the script, Power BI just refreshes."]],
+quarto:[
+ [["flow",["report.qmd: text + code","Render","Word / PDF / HTML"],1],"A Quarto file mixes your writing with chunks of R code. Rendering runs the code and builds the document."],
+ [["code","Coverage in Kenya was `r round(kenya * 100)`%.",{out:"Coverage in Kenya was 90%."}],"Inline code puts live numbers inside sentences, so the text and the tables can never disagree."],
+ [["big","New data → Render","every number updates"],"When new data arrives, you press Render once, and every figure, table and chart updates."],
+ [["cmp",["Copy-paste into Word",["slow","typos","out-of-date numbers"]],["Quarto",["one click","traceable to code","always current"]]],"No more copying numbers by hand, and every figure can be traced back to the code that made it."]],
+renv:[
+ [["big","Same code, different result?","packages change over time"],"Packages are updated over time, and a new version can change a default or remove a function."],
+ [["flow",["renv::init()","renv::snapshot() → renv.lock","renv::restore()"],1],"renv gives the project its own package library and records the exact versions in a lockfile."],
+ [["grid",["package","version"],[["dplyr","1.1.4"],["haven","2.5.4"],["ggplot2","3.5.1"]]],"Inside the lockfile is a list of each package and its version."],
+ [["big","renv::restore()","same versions on any computer"],"On another computer, restore reads the lockfile and installs the same versions, so the analysis runs just as it did for you."]],
+finding:[
+ [["flow",["the number","the comparison","so what?"],0],"A strong finding has three parts: the number, a comparison, and what it means for action."],
+ [["cmp",["Weak",["\"Coverage varied by country.\""]],["Strong",["\"Kenya reached 90%, above the 80% target; Uganda reached 63%.\""]]],"Compare these. The weak version has no numbers and no benchmark; the strong one tells the reader exactly where things stand."],
+ [["bars",[["Ghana",0.74,Y],["Kenya",0.9,K],["Uganda",0.63,G2]],{target:0.8}],"Lead with the comparison your reader cares about, usually the target."],
+ [["big","So what? Who acts?","turn analysis into a decision"],"Then say what should happen next and who should act. That's what turns analysis into a decision."]]
+};
 function vScenes(i){
-  const l=L[i],k=l.learn,ch=CH[l.c],sc=[];
-  sc.push({kind:"title",lines:[`Stop ${i+1}. ${l.t}.`],html:()=>`<div class="vt"><span class="vchip">${esc(LV[ch[3]])} · ${esc(ch[0])}</span><h3>${esc(l.t)}</h3><p>Stop ${i+1} of ${N}</p><div class="vnet" aria-hidden="true"></div></div>`});
-  const wl=sentences(k.what);
-  sc.push({kind:"idea",lines:wl,html:()=>`<div class="vtxt"><h4><span class="vic">1</span>The idea</h4><p>${wl.map((s,j)=>`<span data-l="${j}">${esc(s)}</span>`).join(" ")}</p></div>`});
-  const al=sentences(k.ana);
-  sc.push({kind:"ana",lines:["Think of it like this.",...al],html:()=>`<div class="vtxt vana"><h4 data-l="0"><span class="vic">💡</span>Think of it like this</h4><p>${al.map((s,j)=>`<span data-l="${j+1}">${esc(s)}</span>`).join(" ")}</p></div>`});
-  if(k.code)sc.push({kind:"code",lines:["Here's how it looks in R."],type:k.code,html:()=>`<div class="vcode"><div class="vbar"><i></i><i></i><i></i><span>script.R</span></div><pre class="vtype"></pre></div><p class="vcap" data-l="0">Here's how it looks in R.</p>`});
-  if(k.out)sc.push({kind:"out",lines:["And this is what R prints."],html:()=>`<div class="vcode"><div class="vbar"><i></i><i></i><i></i><span>Console</span></div><pre class="vout">${esc(k.out)}</pre></div><p class="vcap" data-l="0">And this is what R prints.</p>`});
-  const kl=sentences(k.key);
-  sc.push({kind:"key",lines:["Key point.",...kl],html:()=>`<div class="vtxt vkey"><h4 data-l="0"><span class="vic">★</span>Key point</h4><p>${kl.map((s,j)=>`<span data-l="${j+1}">${esc(s)}</span>`).join(" ")}</p></div>`});
+  const l=L[i],k=l.learn,ch=CH[l.c],sc=[],src=VIDS[l.id]||[];
+  sc.push({kind:"title",lines:[`${l.t}. Let's see how it works.`],html:()=>`<div class="vt"><span class="vchip">${esc(LV[ch[3]])} · ${esc(ch[0])}</span><h3>${esc(l.t)}</h3><p>How it works · ${src.length} scenes</p><div class="vnet" aria-hidden="true"></div></div>`});
+  src.forEach((s,n)=>{const ls=sentences(s[1]);sc.push({kind:"vis",lines:ls,html:()=>`<div class="vvis">${VIS(s[0])}</div><p class="vsub">${ls.map((t,j)=>`<span data-l="${j}">${esc(t)}</span>`).join(" ")}</p>`})});
   const runnable=k.code&&!RMini.sandbox(k.code).error;
-  sc.push({kind:"end",lines:[runnable?"Now it's your turn. Run this example in the R console, then work through the case.":"Now it's your turn. Open the R console to practise, then work through the case."],runnable,html:()=>`<div class="vt vendc"><h3>Your turn</h3><p data-l="0">${runnable?"Run this example in the R console, then work through the case.":"Practise in the R console, then work through the case."}</p><div class="acts"><button class="btn go sm" type="button" data-vgo="1">${runnable?"Try it in the R console":"Open the R console"}</button><button class="btn sm vghost" type="button" data-vgo="0">Replay video</button></div></div>`});
+  sc.push({kind:"end",lines:[runnable?"Now try it yourself in the R console, and watch it happen.":"Now open the R console and practise."],runnable,html:()=>`<div class="vt vendc"><h3>Your turn</h3><p data-l="0">${runnable?"Run the example in the R console and watch it happen.":"Open the R console and practise."}</p><div class="acts"><button class="btn go sm" type="button" data-vgo="1">${runnable?"Try it in the R console":"Open the R console"}</button><button class="btn sm vghost" type="button" data-vgo="0">Replay video</button></div></div>`});
   return sc;
 }
 function vClear(){V.token++;V.timers.forEach(clearTimeout);V.timers=[];if(TTS)TTS.cancel()}
@@ -1676,12 +1958,14 @@ function vShow(overlay){
   if(sc.kind==="code"&&!V.playing)st_.querySelector(".vtype").textContent=sc.type;
   const b=$("vbig");if(b)b.onclick=vToggle;
   st_.querySelectorAll("[data-vgo]").forEach(x=>x.onclick=()=>{if(x.dataset.vgo==="1"){paneSet("con");const sc2=V.scenes[V.scenes.length-1];if(sc2.runnable){const ta=$("rsrc");ta.value=L[V.i].learn.code;ta.oninput();$("rrun").click()}$("rsrc").focus({preventScroll:true})}else{V.s=0;V.playing=true;vPlayScene()}});
-  vProg();vCtl();
+  vProg();vCtl();vFit();
 }
+function vFit(){const v=document.querySelector('#vstage .vvis');if(!v)return;const c=v.firstElementChild;if(!c)return;c.style.transform='';const r=c.getBoundingClientRect(),k=Math.min(1,(v.clientHeight-4)/r.height,(v.clientWidth-4)/r.width);if(k<1){c.style.transform=`scale(${k})`;c.style.transformOrigin='center'}}
+addEventListener('resize',()=>vFit());
 function vPlayScene(){
   vClear();const tok=V.token,sc=V.scenes[V.s];
   vShow(false);const stage=$("vstage");
-  const t0=Date.now(),min=sc.kind==="code"?Math.max(2500,sc.type.length*38)/V.speed:sc.kind==="title"?1800/V.speed:1200;
+  const t0=Date.now(),min=sc.kind==="code"?Math.max(2500,sc.type.length*38)/V.speed:sc.kind==="title"?1800/V.speed:sc.kind==="vis"?2600/V.speed:1200;
   if(sc.kind==="code"){const pre=stage.querySelector(".vtype"),txt=sc.type,step=Math.max(8,(min-400)/txt.length);let n=0;const tick=()=>{if(tok!==V.token)return;n++;pre.textContent=txt.slice(0,n);if(n<txt.length)V.timers.push(setTimeout(tick,step))};tick()}
   const done=()=>{if(tok!==V.token)return;const wait=Math.max(0,min-(Date.now()-t0))+500/V.speed;V.timers.push(setTimeout(()=>{if(tok!==V.token)return;if(V.s<V.scenes.length-1){V.s++;vPlayScene()}else{V.playing=false;V.fresh=false;vCtl()}},wait))};
   let j=0;
