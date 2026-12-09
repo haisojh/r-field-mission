@@ -1478,7 +1478,7 @@ function reset(){cur={tries:0,hint:false,picked:[],step:0,reveal:{},solved:st.do
 const PASS=4;
 let T=null;
 function outHTML(o){return o.map(x=>`<span class="${x.cls}">${esc(x.text)}</span>`).join("\n")}
-const chEnd=i=>i+1>=N||L[i+1].c!==L[i].c;
+const chEnd=i=>i<N&&(i+1>=N||L[i+1].c!==L[i].c);
 function openTest(ci){T={ci,th:{},pr:{},tries:{},code:TESTS[ci].pr.map(p=>p.start),out:{},msg:{},shown:{},hint:{},done:false};view="test";render();window.scrollTo({top:0,behavior:"smooth"})}
 function afterTest(){const ci=T?T.ci:L[st.lv].c;T=null;view=null;const last=L.reduce((m,l,i)=>l.c===ci?i:m,0);if(st.lv===last){if(last+1<N)goStop(last+1,0);else{st.lv=N;save();render()}}else{render()}window.scrollTo({top:0,behavior:"smooth"})}
 function tScore(){const t=TESTS[T.ci];return t.th.filter((q,i)=>T.th[i]!=null&&q[1][T.th[i]][1]).length+t.pr.filter((p,i)=>T.pr[i]==="ok").length}
